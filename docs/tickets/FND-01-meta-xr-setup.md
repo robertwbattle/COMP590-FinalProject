@@ -1,8 +1,8 @@
 ---
 id: FND-01
 title: Meta XR SDK setup, Quest build, and player rig
-status: Open
-assignee:
+status: In progress
+assignee: Amit Khanal
 priority: P0
 size: L
 track: Foundation
