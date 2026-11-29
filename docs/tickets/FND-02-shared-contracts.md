@@ -1,8 +1,8 @@
 ---
 id: FND-02
 title: Shared contracts, physics layers, and test helpers
-status: Open
-assignee:
+status: In progress
+assignee: Amit Khanal
 priority: P0
 size: M
 track: Foundation
