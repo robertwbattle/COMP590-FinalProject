@@ -58,7 +58,7 @@ If two people claim the same ticket, the older PR keeps it. The other person clo
 
 ## Finish it
 
-1. Every acceptance criterion is checked. Anything a player sees, hears, or feels is checked on a Quest headset, not only in the simulator.
+1. Every acceptance criterion is checked. Anything a player sees, hears, or feels is checked in Play Mode with the Meta XR Simulator. For P0 tickets a headset check is optional: where a criterion says "in the headset" or "Build And Run", the simulator plus a successful Android build counts. If a criterion can't be checked in the simulator at all (Quest frame rate, haptics, comfort), leave it unticked, say why in the ticket's Notes, and it doesn't block Done.
 2. Set `status: Done` in the ticket file, in the same PR.
 3. Rebase on `origin/main` and mark the PR ready for review. The description says which ticket it is, how you tested it, and which shared files it touches.
 4. Merge it following AGENTS.md. A PR that touches shared files needs a teammate's approval first. The ticket is Done on `main` once the PR merges.

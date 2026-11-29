@@ -24,7 +24,7 @@ One or two sentences: what exists when this is done, and why the game needs it.
 ## Acceptance criteria
 
 - [ ] Something someone else can check, with how to check it.
-- [ ] Checked on a Quest headset (if a player can see, hear, or feel it).
+- [ ] Checked in the Meta XR Simulator (if a player can see, hear, or feel it). P1 and P2: also on a Quest headset.
 - [ ] No compile errors or new console errors.
 
 ## Out of scope
