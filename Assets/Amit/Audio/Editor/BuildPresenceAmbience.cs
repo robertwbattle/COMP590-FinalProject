@@ -112,9 +112,10 @@ namespace BlindSpot.Audio.Editor
 
         private static AudioMixer CreateOrUpdateAudioMixer()
         {
-            Type controllerType = typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.Audio.AudioMixerController");
-            Type groupType = typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.Audio.AudioMixerGroupController");
-            Type snapshotType = typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.Audio.AudioMixerSnapshotController");
+            Assembly editorAsm = typeof(UnityEditor.Editor).Assembly;
+            Type controllerType = editorAsm.GetType("UnityEditor.Audio.AudioMixerController");
+            Type groupType = editorAsm.GetType("UnityEditor.Audio.AudioMixerGroupController");
+            Type snapshotType = editorAsm.GetType("UnityEditor.Audio.AudioMixerSnapshotController");
 
             if (controllerType == null || groupType == null || snapshotType == null)
             {
@@ -150,6 +151,8 @@ namespace BlindSpot.Audio.Editor
             object masterGroup = masterGroupProp.GetValue(controllerObj);
             object startSnapshot = startSnapshotProp.GetValue(controllerObj);
 
+            List<(object GroupObj, string ExposedName)> groupsToExpose = new List<(object, string)>(MixerGroupSpecs.Length);
+
             for (int i = 0; i < MixerGroupSpecs.Length; i++)
             {
                 var (groupName, volumeDb) = MixerGroupSpecs[i];
@@ -161,49 +164,70 @@ namespace BlindSpot.Audio.Editor
                     setVolume.Invoke(childGroup, new[] { controllerObj, startSnapshot, volumeDb });
                 }
 
-                // Expose each group's volume parameter as "<GroupName>Volume" when supported
-                if (getVolumeGuid != null)
-                {
-                    TryExposeVolumeParameter(controllerType, controllerObj, childGroup, getVolumeGuid, $"{groupName}Volume");
-                }
+                groupsToExpose.Add((childGroup, $"{groupName}Volume"));
             }
+
+            ExposeVolumeParameters(editorAsm, controllerType, controllerObj, getVolumeGuid, groupsToExpose);
 
             EditorUtility.SetDirty(mixer);
             AssetDatabase.SaveAssets();
-            return AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath);
+
+            AudioMixer reloaded = AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath);
+            for (int i = 0; i < MixerGroupSpecs.Length; i++)
+            {
+                string paramName = $"{MixerGroupSpecs[i].Name}Volume";
+                if (!reloaded.GetFloat(paramName, out float actualDb))
+                {
+                    throw new InvalidOperationException(
+                        $"[BuildPresenceAmbience] Failed to verify exposed parameter '{paramName}' on {MixerPath}.");
+                }
+
+                Debug.Log($"[BuildPresenceAmbience] Verified exposed mixer parameter {paramName} = {actualDb:F1} dB.");
+            }
+
+            return reloaded;
         }
 
-        private static void TryExposeVolumeParameter(
+        private static void ExposeVolumeParameters(
+            Assembly editorAsm,
             Type controllerType,
             object controllerObj,
-            object groupObj,
             MethodInfo getVolumeGuid,
-            string exposedName)
+            List<(object GroupObj, string ExposedName)> groupsToExpose)
         {
-            try
+            if (getVolumeGuid == null)
             {
-                object guidObj = getVolumeGuid.Invoke(groupObj, null);
-                Type exposedParamType = typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.Audio.ExposedAudioParameter");
-                MethodInfo addExposedParam = controllerType.GetMethod("AddExposedParameter", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                if (exposedParamType == null || addExposedParam == null || guidObj == null)
-                {
-                    return;
-                }
+                throw new InvalidOperationException("[BuildPresenceAmbience] AudioMixerGroupController.GetGUIDForVolume not found.");
+            }
 
-                object paramStruct = Activator.CreateInstance(exposedParamType);
-                FieldInfo guidField = exposedParamType.GetField("guid", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                FieldInfo nameField = exposedParamType.GetField("name", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                if (guidField != null && nameField != null)
-                {
-                    guidField.SetValue(paramStruct, guidObj);
-                    nameField.SetValue(paramStruct, exposedName);
-                    addExposedParam.Invoke(controllerObj, new[] { paramStruct });
-                }
-            }
-            catch (Exception ex)
+            Type exposedParamType = editorAsm.GetType("UnityEditor.Audio.ExposedAudioParameter");
+            PropertyInfo exposedParamsProp = controllerType.GetProperty("exposedParameters", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            if (exposedParamType == null || exposedParamsProp == null)
             {
-                Debug.LogWarning($"[BuildPresenceAmbience] Optional exposed parameter '{exposedName}' skipped: {ex.Message}");
+                throw new InvalidOperationException("[BuildPresenceAmbience] Could not locate ExposedAudioParameter or AudioMixerController.exposedParameters.");
             }
+
+            FieldInfo guidField = exposedParamType.GetField("guid", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            FieldInfo nameField = exposedParamType.GetField("name", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            if (guidField == null || nameField == null)
+            {
+                throw new InvalidOperationException("[BuildPresenceAmbience] ExposedAudioParameter does not expose expected guid/name fields.");
+            }
+
+            Array exposedArray = Array.CreateInstance(exposedParamType, groupsToExpose.Count);
+            for (int i = 0; i < groupsToExpose.Count; i++)
+            {
+                object guidObj = getVolumeGuid.Invoke(groupsToExpose[i].GroupObj, null);
+                object paramStruct = Activator.CreateInstance(exposedParamType);
+                guidField.SetValue(paramStruct, guidObj);
+                nameField.SetValue(paramStruct, groupsToExpose[i].ExposedName);
+                exposedArray.SetValue(paramStruct, i);
+            }
+
+            exposedParamsProp.SetValue(controllerObj, exposedArray);
+
+            MethodInfo onChanged = controllerType.GetMethod("OnChangedExposedParameter", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            onChanged?.Invoke(controllerObj, null);
         }
 
         private static GameObject BuildTownAmbiencePrefab(AudioMixer mixer)

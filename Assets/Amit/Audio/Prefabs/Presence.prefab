@@ -46,12 +46,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BlindSpot.Audio::BlindSpot.Audio.PresenceRoot
   audioMixer: {fileID: 24100000, guid: d8b349ffaa29c444d8e174a5e6341f4d, type: 2}
-  ambienceGroup: {fileID: -1559330303208890018, guid: d8b349ffaa29c444d8e174a5e6341f4d, type: 2}
-  enemiesGroup: {fileID: -8945621089833997227, guid: d8b349ffaa29c444d8e174a5e6341f4d, type: 2}
-  weaponsGroup: {fileID: -8695649887418370692, guid: d8b349ffaa29c444d8e174a5e6341f4d, type: 2}
-  droneGroup: {fileID: 8899742808371007634, guid: d8b349ffaa29c444d8e174a5e6341f4d, type: 2}
-  uiGroup: {fileID: -280635942927236621, guid: d8b349ffaa29c444d8e174a5e6341f4d, type: 2}
-  heartbeatGroup: {fileID: 5853333697030045978, guid: d8b349ffaa29c444d8e174a5e6341f4d, type: 2}
+  ambienceGroup: {fileID: 8085436677271280015, guid: d8b349ffaa29c444d8e174a5e6341f4d, type: 2}
+  enemiesGroup: {fileID: 7582780611221327082, guid: d8b349ffaa29c444d8e174a5e6341f4d, type: 2}
+  weaponsGroup: {fileID: -2001699743667567733, guid: d8b349ffaa29c444d8e174a5e6341f4d, type: 2}
+  droneGroup: {fileID: -6541017586481204433, guid: d8b349ffaa29c444d8e174a5e6341f4d, type: 2}
+  uiGroup: {fileID: 4602395074534969929, guid: d8b349ffaa29c444d8e174a5e6341f4d, type: 2}
+  heartbeatGroup: {fileID: -8659768496460576353, guid: d8b349ffaa29c444d8e174a5e6341f4d, type: 2}
 --- !u!1001 &7870284734990009757
 PrefabInstance:
   m_ObjectHideFlags: 0

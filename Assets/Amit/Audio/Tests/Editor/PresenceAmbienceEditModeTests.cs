@@ -31,16 +31,32 @@ namespace BlindSpot.Audio.Tests
                     }
                 }
                 Assert.IsTrue(exact, $"Expected exact mixer group named '{groupName}'.");
+
+                string paramName = $"{groupName}Volume";
+                Assert.IsTrue(
+                    mixer.GetFloat(paramName, out float groupDb),
+                    $"Expected exposed volume parameter '{paramName}' on {MixerPath}.");
+                Assert.IsFalse(float.IsNaN(groupDb), $"Exposed parameter '{paramName}' must have a valid dB value.");
             }
 
-            if (mixer.GetFloat("AmbienceVolume", out float ambienceDb) &&
-                mixer.GetFloat("EnemiesVolume", out float enemiesDb))
-            {
-                Assert.LessOrEqual(ambienceDb, -8f,
-                    $"Ambience mixer group should be attenuated (<= -8 dB) so footsteps cut through (got {ambienceDb:F1} dB).");
-                Assert.Greater(enemiesDb, ambienceDb + 6f,
-                    $"Enemies group ({enemiesDb:F1} dB) must sit clearly above Ambience ({ambienceDb:F1} dB).");
-            }
+            Assert.IsTrue(mixer.GetFloat("AmbienceVolume", out float ambienceDb), "AmbienceVolume must be exposed.");
+            Assert.IsTrue(mixer.GetFloat("EnemiesVolume", out float enemiesDb), "EnemiesVolume must be exposed.");
+            Assert.IsTrue(mixer.GetFloat("WeaponsVolume", out float weaponsDb), "WeaponsVolume must be exposed.");
+            Assert.IsTrue(mixer.GetFloat("DroneVolume", out float droneDb), "DroneVolume must be exposed.");
+            Assert.IsTrue(mixer.GetFloat("UIVolume", out float uiDb), "UIVolume must be exposed.");
+            Assert.IsTrue(mixer.GetFloat("HeartbeatVolume", out float heartbeatDb), "HeartbeatVolume must be exposed.");
+
+            Assert.AreEqual(-12f, ambienceDb, 0.1f, $"AmbienceVolume should start at -12 dB (got {ambienceDb:F1} dB).");
+            Assert.AreEqual(0f, enemiesDb, 0.1f, $"EnemiesVolume should start at 0 dB (got {enemiesDb:F1} dB).");
+            Assert.AreEqual(0f, weaponsDb, 0.1f, $"WeaponsVolume should start at 0 dB (got {weaponsDb:F1} dB).");
+            Assert.AreEqual(-2f, droneDb, 0.1f, $"DroneVolume should start at -2 dB (got {droneDb:F1} dB).");
+            Assert.AreEqual(-2f, uiDb, 0.1f, $"UIVolume should start at -2 dB (got {uiDb:F1} dB).");
+            Assert.AreEqual(-1f, heartbeatDb, 0.1f, $"HeartbeatVolume should start at -1 dB (got {heartbeatDb:F1} dB).");
+
+            Assert.LessOrEqual(ambienceDb, -8f,
+                $"Ambience mixer group should be attenuated (<= -8 dB) so footsteps cut through (got {ambienceDb:F1} dB).");
+            Assert.Greater(enemiesDb, ambienceDb + 6f,
+                $"Enemies group ({enemiesDb:F1} dB) must sit clearly above Ambience ({ambienceDb:F1} dB).");
         }
 
         [Test]

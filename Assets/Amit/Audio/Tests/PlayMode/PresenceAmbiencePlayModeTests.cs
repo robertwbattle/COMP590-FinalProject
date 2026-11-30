@@ -119,13 +119,32 @@ namespace BlindSpot.Audio.Tests
             float dist = Vector3.Distance(nestEye, beacon.transform.position);
             Assert.AreEqual(30f, dist, 1.0f, $"TestTarget footstep beacon should be ~30 m from the Nest eye (got {dist:F2} m).");
 
+            // Verify all six exposed volume parameters work at runtime via GetFloat and SetFloat
+            foreach (string groupName in PresenceRoot.RequiredMixerGroupNames)
+            {
+                string paramName = $"{groupName}Volume";
+                Assert.IsTrue(presence.AudioMixer.GetFloat(paramName, out float originalDb),
+                    $"Expected AudioMixer.GetFloat('{paramName}') to succeed at runtime.");
+                Assert.IsTrue(presence.AudioMixer.SetFloat(paramName, originalDb - 1f),
+                    $"Expected AudioMixer.SetFloat('{paramName}') to succeed at runtime.");
+                Assert.IsTrue(presence.AudioMixer.GetFloat(paramName, out float updatedDb),
+                    $"Expected AudioMixer.GetFloat('{paramName}') after SetFloat to succeed.");
+                Assert.AreEqual(originalDb - 1f, updatedDb, 0.1f,
+                    $"Expected SetFloat('{paramName}') to update runtime mixer value.");
+                Assert.IsTrue(presence.AudioMixer.SetFloat(paramName, originalDb),
+                    $"Expected AudioMixer.SetFloat('{paramName}') restore to succeed.");
+            }
+
             // Verify footsteps at 30 m have stronger effective gain than the 2D wind bed
             TownAmbience ambience = presence.GetComponentInChildren<TownAmbience>(true);
             Assert.IsNotNull(ambience);
-            float ambienceDb = -12f;
-            float enemiesDb = 0f;
-            presence.AudioMixer.GetFloat("AmbienceVolume", out ambienceDb);
-            presence.AudioMixer.GetFloat("EnemiesVolume", out enemiesDb);
+            Assert.IsTrue(presence.AudioMixer.GetFloat("AmbienceVolume", out float ambienceDb),
+                "AmbienceVolume must be readable at runtime.");
+            Assert.IsTrue(presence.AudioMixer.GetFloat("EnemiesVolume", out float enemiesDb),
+                "EnemiesVolume must be readable at runtime.");
+            Assert.LessOrEqual(ambienceDb, -8f, $"Expected AmbienceVolume <= -8 dB (got {ambienceDb:F1} dB).");
+            Assert.Greater(enemiesDb, ambienceDb + 6f,
+                $"Expected EnemiesVolume ({enemiesDb:F1} dB) > AmbienceVolume ({ambienceDb:F1} dB) + 6 dB.");
 
             float ambienceLinear = ambience.WindBedSource.volume * Mathf.Pow(10f, ambienceDb / 20f);
             float stepAttenuationAt30m = Mathf.Clamp01(beacon.AudioSource.minDistance / Mathf.Max(dist, beacon.AudioSource.minDistance));
