@@ -1,8 +1,8 @@
 ---
 id: DRN-05
 title: Tagged-enemy outlines from the tower and scope
-status: Open
-assignee:
+status: In progress
+assignee: Amit Khanal
 priority: P0
 size: M
 track: Drone
