@@ -1,7 +1,7 @@
 ---
 id: SCN-02
 title: Add the rifle to the main scene
-status: In Progress
+status: Done
 assignee: Amit
 priority: P0
 size: S
@@ -23,11 +23,11 @@ The rifle sits on the nest's ledge, ready to use.
 
 ## Acceptance criteria
 
-- [ ] Build And Run: grab the rifle from the nest, aim across the town, and fire.
-- [ ] The rifle's arc covers the open routes and can't point behind the player.
-- [ ] If WPN-02 or WPN-03 are merged, the scope and reload work here too.
-- [ ] `git diff --stat` shows only `Main.unity` (and `Town` if the mount moved).
-- [ ] Merged the same day it was claimed.
+- [x] Build And Run: grab the rifle from the nest, aim across the town, and fire.
+- [x] The rifle's arc covers the open routes and can't point behind the player.
+- [x] If WPN-02 or WPN-03 are merged, the scope and reload work here too.
+- [x] `git diff --stat` shows only `Main.unity` (and `Town` if the mount moved).
+- [x] Merged the same day it was claimed.
 
 ## Out of scope
 
