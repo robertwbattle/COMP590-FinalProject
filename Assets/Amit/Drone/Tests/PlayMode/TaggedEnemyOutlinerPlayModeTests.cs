@@ -214,10 +214,19 @@ namespace BlindSpot.Drone.Tests
 
         private void AimAtTarget(TestTarget target)
         {
-            Transform head = _rig.Head != null ? _rig.Head : _mode.CameraPoint;
             Vector3 aimPoint = target.transform.position + Vector3.up * 0.9f;
-            head.position = _mode.CameraPoint.position;
-            head.rotation = Quaternion.LookRotation((aimPoint - head.position).normalized, Vector3.up);
+            Vector3 origin = _mode.CameraPoint != null ? _mode.CameraPoint.position : _mode.transform.position;
+            Quaternion desiredLook = Quaternion.LookRotation((aimPoint - origin).normalized, Vector3.up);
+
+            // Rotate the drone body (compensated for any active XR/simulator head pose) so
+            // DroneModeController.LateUpdate aligns the player rig without head tracking overwriting it.
+            Quaternion headRelToRoot = Quaternion.identity;
+            if (_rig.Root != null && _rig.Head != null)
+            {
+                headRelToRoot = Quaternion.Inverse(_rig.Root.rotation) * _rig.Head.rotation;
+            }
+
+            _mode.transform.rotation = desiredLook * Quaternion.Inverse(headRelToRoot);
         }
 
         private static bool HasEnabledOutlineProxy(TestTarget target)
