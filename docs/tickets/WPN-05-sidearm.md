@@ -1,8 +1,8 @@
 ---
 id: WPN-05
 title: "Sidearm: holster, draw, fire, reload"
-status: Open
-assignee:
+status: In progress
+assignee: Amit Khanal
 priority: P1
 size: M
 track: Weapons
