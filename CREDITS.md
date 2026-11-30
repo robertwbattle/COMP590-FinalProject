@@ -37,6 +37,8 @@ Assets under `Assets/Amit/Audio/`.
 | Wind Whoosh Loop (`wind_whoosh_loop.ogg`) | SketchMan3 | https://opengameart.org/content/wind-whoosh-loop | CC0 1.0 | `Assets/Amit/Audio/ThirdParty/SketchMan3_WindWhoosh/wind_whoosh_loop.ogg` |
 | Crow Caw (`crow_caw.wav`) | zeroisnotnull | https://opengameart.org/content/crow-caw | CC0 1.0 | `Assets/Amit/Audio/ThirdParty/ZeroIsNotNull_CrowCaw/crow_caw.wav` |
 | 50 RPG Sound Effects (`cloth1..4.ogg`, `creak1..3.ogg`, `footstep00..03.ogg`) | Kenney | https://opengameart.org/content/50-rpg-sound-effects | CC0 1.0 | `Assets/Amit/Audio/ThirdParty/Kenney_RPGSoundEffects/` |
+| Different steps on wood, stone, leaves, gravel and mud (`stone01.ogg`, `gravel.ogg`, `wood01..03.ogg`) | TinyWorlds | https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud | CC0 1.0 | `Assets/Amit/Audio/ThirdParty/TinyWorlds_DifferentSteps/` |
+| Male Grunt/Yelling sounds (`3grunt1..5.wav`, `1yell1.wav`, `2yell1.wav`) | HaelDB | https://opengameart.org/content/male-gruntyelling-sounds | CC0 1.0 | `Assets/Amit/Audio/ThirdParty/HaelDB_MaleVocals/` |
 
 ## Other
 
