@@ -4,17 +4,19 @@ using UnityEngine;
 namespace BlindSpot.Drone
 {
     /// <summary>
-    /// 6DoF-style VR thumbstick flight controller for the Drone (DRN-02).
+    /// 6DoF-style VR thumbstick flight controller for the Drone (DRN-02 + DRN-03).
     /// Active only in Drone mode: left stick moves horizontally relative to head look,
-    /// right stick Y changes altitude, right stick X snap-turns 30 deg, collides and slides
-    /// with a 0.3 m sphere, maintains 0.5 m ground clearance, softly stops inside MapBounds,
-    /// and turns DroneVisuals to face the horizontal travel direction.
+    /// right stick Y changes altitude, right stick X turns via Snap (30 deg, default) or
+    /// Smooth turning from DroneComfortConfig, collides and slides with a 0.3 m sphere,
+    /// maintains 0.5 m ground clearance, softly stops inside MapBounds, and turns
+    /// DroneVisuals to face the horizontal travel direction.
     /// </summary>
     [DisallowMultipleComponent]
     public class DroneFlightController : MonoBehaviour
     {
         [Header("Config")]
         [SerializeField] private DroneFlightConfig config;
+        [SerializeField] private DroneComfortConfig comfortConfig;
 
         [Header("References (auto-resolved if unassigned)")]
         [SerializeField] private DroneModeController modeController;
@@ -36,11 +38,16 @@ namespace BlindSpot.Drone
         private bool hasSimulatedInput;
         private Vector2 simulatedLeftStick;
         private Vector2 simulatedRightStick;
+        private float lastTurnSpeedDegreesPerSecond;
+        private bool snapTurnTriggeredPending;
 
         public DroneFlightConfig Config => config != null ? config : EnsureFallbackConfig();
+        public DroneComfortConfig ComfortConfig => comfortConfig;
+        public DroneTurnMode ActiveTurnMode => comfortConfig != null ? comfortConfig.turnMode : DroneTurnMode.Snap;
         public Vector3 Velocity => velocity;
         public float HorizontalSpeed => new Vector3(velocity.x, 0f, velocity.z).magnitude;
         public float VerticalSpeed => velocity.y;
+        public float LastTurnSpeedDegreesPerSecond => lastTurnSpeedDegreesPerSecond;
         public Transform BodyVisuals => bodyVisuals != null
             ? bodyVisuals
             : (modeController != null && modeController.DroneVisualsRoot != null
@@ -79,6 +86,8 @@ namespace BlindSpot.Drone
             if (!IsFlightActive())
             {
                 velocity = Vector3.zero;
+                lastTurnSpeedDegreesPerSecond = 0f;
+                snapTurnTriggeredPending = false;
                 snapTurnReady = true;
                 return;
             }
@@ -86,6 +95,24 @@ namespace BlindSpot.Drone
             ResolveReferences();
             ReadInput(out Vector2 leftStick, out Vector2 rightStick);
             StepFlight(leftStick, rightStick, Time.deltaTime);
+        }
+
+        /// <summary>Consumes the one-shot snap-turn flag so DroneComfortVignette can pulse briefly.</summary>
+        public bool ConsumeSnapTurnTriggered()
+        {
+            if (!snapTurnTriggeredPending)
+            {
+                return false;
+            }
+
+            snapTurnTriggeredPending = false;
+            return true;
+        }
+
+        /// <summary>Injects a DroneComfortConfig at runtime (tests or tools).</summary>
+        public void SetComfortConfig(DroneComfortConfig cfg)
+        {
+            comfortConfig = cfg;
         }
 
         /// <summary>Injects deterministic thumbstick inputs (tests or tools).</summary>
@@ -132,8 +159,8 @@ namespace BlindSpot.Drone
             DroneFlightConfig cfg = Config;
             ResolveCollisionMask();
 
-            // 1. Right stick X snap-turn (±30 deg)
-            ProcessSnapTurn(rawRightStick.x, cfg);
+            // 1. Right stick X turning (Snap 30 deg default, or Smooth from DroneComfortConfig)
+            ProcessTurning(rawRightStick.x, dt, cfg);
 
             // 2. Compute desired velocity (horizontal relative to head look, vertical from right stick Y)
             Vector2 left = ApplyDeadzone(rawLeftStick, cfg.stickDeadzone);
@@ -167,7 +194,7 @@ namespace BlindSpot.Drone
 
             transform.position = nextPos;
 
-            // 6. Rotate DroneVisuals smoothly toward horizontal travel direction (independent of camera snap-turn)
+            // 6. Rotate DroneVisuals smoothly toward horizontal travel direction (independent of camera turn)
             UpdateBodyFacing(dt, cfg);
         }
 
@@ -186,6 +213,28 @@ namespace BlindSpot.Drone
             return true;
         }
 
+        private void ProcessTurning(float stickX, float dt, DroneFlightConfig cfg)
+        {
+            if (ActiveTurnMode == DroneTurnMode.Smooth)
+            {
+                snapTurnReady = true;
+                float turnInput = ApplyAxisDeadzone(stickX, cfg.stickDeadzone);
+                float speedDeg = comfortConfig != null ? comfortConfig.smoothTurnDegreesPerSecond : 90f;
+                float yawDelta = turnInput * speedDeg * dt;
+                lastTurnSpeedDegreesPerSecond = Mathf.Abs(turnInput) * speedDeg;
+
+                if (Mathf.Abs(yawDelta) > 0.0001f)
+                {
+                    RotateDroneYawPreservingVisuals(yawDelta);
+                }
+
+                return;
+            }
+
+            lastTurnSpeedDegreesPerSecond = 0f;
+            ProcessSnapTurn(stickX, cfg);
+        }
+
         private void ProcessSnapTurn(float stickX, DroneFlightConfig cfg)
         {
             float absX = Mathf.Abs(stickX);
@@ -202,18 +251,22 @@ namespace BlindSpot.Drone
             if (absX >= cfg.snapTurnThreshold)
             {
                 float sign = Mathf.Sign(stickX);
-                // Preserve visuals' world orientation while snapping root yaw
-                Transform visuals = BodyVisuals;
-                Quaternion savedVisualWorldRot = visuals != null ? visuals.rotation : Quaternion.identity;
-
-                transform.Rotate(0f, sign * cfg.snapTurnDegrees, 0f, Space.World);
-
-                if (visuals != null)
-                {
-                    visuals.rotation = savedVisualWorldRot;
-                }
-
+                RotateDroneYawPreservingVisuals(sign * cfg.snapTurnDegrees);
                 snapTurnReady = false;
+                snapTurnTriggeredPending = true;
+            }
+        }
+
+        private void RotateDroneYawPreservingVisuals(float yawDeltaDegrees)
+        {
+            Transform visuals = BodyVisuals;
+            Quaternion savedVisualWorldRot = visuals != null ? visuals.rotation : Quaternion.identity;
+
+            transform.Rotate(0f, yawDeltaDegrees, 0f, Space.World);
+
+            if (visuals != null)
+            {
+                visuals.rotation = savedVisualWorldRot;
             }
         }
 
@@ -450,12 +503,16 @@ namespace BlindSpot.Drone
         private void HandleModeChanged(PlayerMode mode)
         {
             velocity = Vector3.zero;
+            lastTurnSpeedDegreesPerSecond = 0f;
+            snapTurnTriggeredPending = false;
             snapTurnReady = true;
         }
 
         private void HandleRunStarted()
         {
             velocity = Vector3.zero;
+            lastTurnSpeedDegreesPerSecond = 0f;
+            snapTurnTriggeredPending = false;
             snapTurnReady = true;
             Transform visuals = BodyVisuals;
             if (visuals != null)
