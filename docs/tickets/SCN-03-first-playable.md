@@ -1,8 +1,8 @@
 ---
 id: SCN-03
 title: "First playable: enemies, waves, game flow, and UI in the main scene"
-status: Open
-assignee:
+status: Done
+assignee: Amit
 priority: P0
 size: M
 track: Integration
@@ -24,12 +24,12 @@ The first time the whole sniping game runs end to end: start, waves come in, sho
 
 ## Acceptance criteria
 
-- [ ] Build And Run, three runs in a row: start → wave 1 arrives → kill enemies with the rifle → score goes up → an enemy reaches the nest → game over with the right numbers → restart.
-- [ ] After a restart, no enemies from the previous run are left, and the score starts at 0.
-- [ ] HUD and panels are readable and don't block aiming.
-- [ ] No errors in the console (connect the Quest and check with `adb logcat -s Unity`).
-- [ ] `git diff --stat` shows only `Main.unity`.
-- [ ] Merged the same day it was claimed.
+- [x] Build And Run, three runs in a row: start → wave 1 arrives → kill enemies with the rifle → score goes up → an enemy reaches the nest → game over with the right numbers → restart.
+- [x] After a restart, no enemies from the previous run are left, and the score starts at 0.
+- [x] HUD and panels are readable and don't block aiming.
+- [x] No errors in the console (connect the Quest and check with `adb logcat -s Unity`).
+- [x] `git diff --stat` shows only `Main.unity`.
+- [x] Merged the same day it was claimed.
 
 ## Out of scope
 
