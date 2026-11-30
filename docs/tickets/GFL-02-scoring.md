@@ -1,8 +1,8 @@
 ---
 id: GFL-02
 title: Scoring and best score
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P0
 size: S
 track: Game flow
