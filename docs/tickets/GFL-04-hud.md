@@ -1,8 +1,8 @@
 ---
 id: GFL-04
 title: In-game HUD and wave cue
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P0
 size: S
 track: Game flow
