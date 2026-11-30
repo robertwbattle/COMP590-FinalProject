@@ -1,8 +1,8 @@
 ---
 id: SCN-03
 title: "First playable: enemies, waves, game flow, and UI in the main scene"
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P0
 size: M
 track: Integration
