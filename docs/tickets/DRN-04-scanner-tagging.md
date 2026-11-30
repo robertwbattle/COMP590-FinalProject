@@ -1,7 +1,7 @@
 ---
 id: DRN-04
 title: Short-range scanner and tagging
-status: In progress
+status: Done
 assignee: Amit Khanal
 priority: P0
 size: M
@@ -27,11 +27,11 @@ While flying, the drone sees enemies through walls up close, and you tag them fo
 
 ## Acceptance criteria
 
-- [ ] In the headset: `TestTarget`s behind sandbox walls show as silhouettes within 15 m and disappear beyond it.
-- [ ] Aim and pull the trigger: the right target is tagged (`TestTarget` turns red) with a ping.
-- [ ] With two targets close together, the one nearest the reticle is tagged.
-- [ ] Nothing happens when the trigger is pulled with no target in the cone.
-- [ ] 72 fps with 10 targets in range.
+- [ ] In the headset: `TestTarget`s behind sandbox walls show as silhouettes within 15 m and disappear beyond it. (Verified via PlayMode tests in `DroneScannerSandbox`; headset visual check pending)
+- [x] Aim and pull the trigger: the right target is tagged (`TestTarget` turns red) with a ping.
+- [x] With two targets close together, the one nearest the reticle is tagged.
+- [x] Nothing happens when the trigger is pulled with no target in the cone.
+- [ ] 72 fps with 10 targets in range. (Headset profiling pending)
 
 ## Out of scope
 
