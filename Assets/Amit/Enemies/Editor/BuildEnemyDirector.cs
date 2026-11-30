@@ -72,6 +72,7 @@ namespace BlindSpot.Enemies.Editor
             GameObject root = new GameObject("EnemyDirector");
             root.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             EnemyDirector director = root.AddComponent<EnemyDirector>();
+            FlankerSpawner flankerSpawner = root.AddComponent<FlankerSpawner>();
 
             // 5 Spawn Points aligned with WLD-01 SpawnArea_* markers (all occluded from Nest)
             Transform spawnsGroup = new GameObject("SpawnPoints").transform;
@@ -203,6 +204,11 @@ namespace BlindSpot.Enemies.Editor
 
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            SerializedObject flankerSo = new SerializedObject(flankerSpawner);
+            flankerSo.FindProperty("enemyDirector").objectReferenceValue = director;
+            flankerSo.FindProperty("targetApproachSeconds").floatValue = FlankerSpawner.DefaultTargetApproachSeconds;
+            flankerSo.ApplyModifiedPropertiesWithoutUndo();
+
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, DirectorPrefabPath);
             Object.DestroyImmediate(root);
             return saved;
@@ -239,6 +245,14 @@ namespace BlindSpot.Enemies.Editor
                 SerializedObject dirSo = new SerializedObject(dirComp);
                 dirSo.FindProperty("towerAnchors").objectReferenceValue = anchors;
                 dirSo.ApplyModifiedPropertiesWithoutUndo();
+
+                FlankerSpawner flankerComp = directorInstance.GetComponent<FlankerSpawner>();
+                if (flankerComp != null)
+                {
+                    SerializedObject flankerSo = new SerializedObject(flankerComp);
+                    flankerSo.FindProperty("towerAnchors").objectReferenceValue = anchors;
+                    flankerSo.ApplyModifiedPropertiesWithoutUndo();
+                }
             }
 
             // Nest camera + debug mouse shooter so enemies can be shot from the clock tower in Game view

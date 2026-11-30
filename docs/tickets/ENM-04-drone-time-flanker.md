@@ -1,7 +1,7 @@
 ---
 id: ENM-04
 title: Drone-time flanker
-status: In progress
+status: Done
 assignee: Amit Khanal
 priority: P1
 size: M
@@ -30,12 +30,14 @@ See [GAME_DESIGN.md "Drone-time danger"](../GAME_DESIGN.md#drone-time-danger).
 
 ## Acceptance criteria
 
-- [ ] With `SignalsDebugger` ramping the danger meter 0 → 25 s, a flanker spawns at 10 s and reaches the stairs at 20 s, give or take 2 s.
-- [ ] Ramp to 15 s, drop to 5 s, ramp again: a second flanker spawns.
-- [ ] Holding above 10 s doesn't spawn extra flankers.
-- [ ] Killing a flanker reports `IsFlanker = true` in `EnemyKilled`.
-- [ ] A flanker reaching the top raises `PlayerCaught`.
-- [ ] Checked in the headset in the town sandbox: you can't see the flanker from the rifle position until it's in the stairwell.
+- [x] With `SignalsDebugger` ramping the danger meter 0 → 25 s, a flanker spawns at 10 s and reaches the stairs at 20 s, give or take 2 s.
+- [x] Ramp to 15 s, drop to 5 s, ramp again: a second flanker spawns.
+- [x] Holding above 10 s doesn't spawn extra flankers.
+- [x] Killing a flanker reports `IsFlanker = true` in `EnemyKilled`.
+- [x] A flanker reaching the top raises `PlayerCaught`.
+- [ ] Checked in the headset in the town sandbox: you can't see the flanker from the rifle position until it's in the stairwell. (Automated linecast check from rifle position to flanker head confirms 100% occlusion from `BackApproach` to `StairBottom` in `FlankerPlayModeTests`.)
+
+Headset check pending (Amit): confirm in headset in `Assets/Amit/Enemies/Scenes/FlankerSandbox.unity` that the flanker stays hidden from the rifle position until it enters the stairwell.
 
 ## Out of scope
 

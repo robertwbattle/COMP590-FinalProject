@@ -29,6 +29,7 @@ namespace BlindSpot.Enemies
         private bool waveClearedRaised;
 
         public event Action<EnemyController, EnemyRoute, int> EnemySpawnedOnRoute;
+        public event Action<EnemyController> FlankerSpawned;
 
         public WaveConfig WaveConfig
         {
@@ -103,7 +104,7 @@ namespace BlindSpot.Enemies
             }
         }
 
-        /// <summary>Spawns a flanker enemy (IsFlanker = true) that does NOT count toward wave clear. Used by ENM-04.</summary>
+        /// <summary>Spawns a flanker enemy (IsFlanker = true) along a route without counting toward wave clear.</summary>
         public EnemyController SpawnFlanker(EnemyRoute preferredRoute = null, float? walkSpeedOverride = null, float? stairSpeedOverride = null)
         {
             EnsureReferences();
@@ -117,7 +118,48 @@ namespace BlindSpot.Enemies
             float walkSpeed = walkSpeedOverride ?? (waveConfig != null ? waveConfig.GetWalkSpeedForWave(effectiveWave) : WaveConfig.DefaultBaseWalkSpeed);
             float stairSpeed = stairSpeedOverride ?? (waveConfig != null ? waveConfig.GetStairSpeedForWave(effectiveWave) : WaveConfig.DefaultBaseStairSpeed);
 
-            return SpawnEnemyInternal(route, walkSpeed, stairSpeed, isFlanker: true, countsTowardWave: false);
+            EnemyController controller = SpawnEnemyInternal(route, walkSpeed, stairSpeed, isFlanker: true, countsTowardWave: false);
+            if (controller != null)
+            {
+                FlankerSpawned?.Invoke(controller);
+            }
+
+            return controller;
+        }
+
+        /// <summary>Spawns a flanker enemy (IsFlanker = true) directly at a world position (e.g. TowerAnchors.BackApproach) heading straight to StairBottom.</summary>
+        public EnemyController SpawnFlankerAtPosition(
+            Vector3 spawnPos,
+            Quaternion spawnRot,
+            float? walkSpeedOverride = null,
+            float? stairSpeedOverride = null)
+        {
+            EnsureReferences();
+            if (enemyPrefab == null)
+            {
+                return null;
+            }
+
+            int effectiveWave = Mathf.Max(1, currentWave);
+            float walkSpeed = walkSpeedOverride ?? (waveConfig != null ? waveConfig.GetWalkSpeedForWave(effectiveWave) : WaveConfig.DefaultBaseWalkSpeed);
+            float stairSpeed = stairSpeedOverride ?? (waveConfig != null ? waveConfig.GetStairSpeedForWave(effectiveWave) : WaveConfig.DefaultBaseStairSpeed);
+
+            EnemyController controller = InstantiateAndConfigureEnemy(
+                spawnPos,
+                spawnRot,
+                waypoints: null,
+                route: null,
+                walkSpeed: walkSpeed,
+                stairSpeed: stairSpeed,
+                isFlanker: true,
+                countsTowardWave: false);
+
+            if (controller != null)
+            {
+                FlankerSpawned?.Invoke(controller);
+            }
+
+            return controller;
         }
 
         /// <summary>Removes every spawned enemy immediately and unregisters them from ActiveEnemies.</summary>
@@ -233,7 +275,38 @@ namespace BlindSpot.Enemies
                 }
             }
 
-            GameObject instance = Instantiate(enemyPrefab, spawnPos, spawnRot);
+            return InstantiateAndConfigureEnemy(
+                spawnPos,
+                spawnRot,
+                waypoints,
+                route,
+                walkSpeed,
+                stairSpeed,
+                isFlanker,
+                countsTowardWave);
+        }
+
+        private EnemyController InstantiateAndConfigureEnemy(
+            Vector3 spawnPos,
+            Quaternion spawnRot,
+            IReadOnlyList<Vector3> waypoints,
+            EnemyRoute route,
+            float walkSpeed,
+            float stairSpeed,
+            bool isFlanker,
+            bool countsTowardWave)
+        {
+            GameObject instance;
+            try
+            {
+                EnemyController.SetNextSpawnIsFlanker(isFlanker);
+                instance = Instantiate(enemyPrefab, spawnPos, spawnRot);
+            }
+            finally
+            {
+                EnemyController.ClearNextSpawnIsFlanker();
+            }
+
             EnemyController controller = instance.GetComponent<EnemyController>();
             EnemyNavigator navigator = instance.GetComponent<EnemyNavigator>();
 
