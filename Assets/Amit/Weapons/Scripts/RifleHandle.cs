@@ -6,9 +6,9 @@ using UnityEngine;
 namespace BlindSpot.Weapons
 {
     /// <summary>
-    /// One place on the rifle a hand can hold (the grip or the fore-end).
+    /// One place on a weapon a hand can hold (rifle grip/fore-end/bolt or sidearm grip).
     /// Reads which Interaction SDK interactor is selecting this handle's interactables,
-    /// and exposes that hand's controller and position. It never moves anything itself.
+    /// and exposes that hand's controller and pose. It never moves anything itself.
     /// </summary>
     public class RifleHandle : MonoBehaviour
     {
@@ -25,6 +25,9 @@ namespace BlindSpot.Weapons
 
         /// <summary>The controller of the holding hand, or null if none (or a bare tracked hand).</summary>
         public IController Controller => _controller;
+
+        /// <summary>World transform of the selecting interactor, if any.</summary>
+        public Transform HolderTransform => _holderTransform;
 
         private void Awake()
         {
@@ -43,7 +46,7 @@ namespace BlindSpot.Weapons
             }
         }
 
-        /// <summary>Refreshes who is holding the handle. Called by the rifle once per frame.</summary>
+        /// <summary>Refreshes who is holding the handle. Called by the weapon once per frame.</summary>
         public void Refresh()
         {
             IInteractorView current = null;
@@ -72,19 +75,31 @@ namespace BlindSpot.Weapons
         /// <summary>World position of the holding hand. Uses the controller pose when there is one.</summary>
         public bool TryGetHandPosition(out Vector3 position)
         {
-            if (_controller != null && _controller.TryGetPose(out var pose))
+            if (TryGetHandPose(out var pose))
             {
                 position = pose.position;
                 return true;
             }
 
-            if (_holderTransform != null)
+            position = transform.position;
+            return false;
+        }
+
+        /// <summary>World pose (position and rotation) of the holding hand.</summary>
+        public bool TryGetHandPose(out Pose pose)
+        {
+            if (_controller != null && _controller.TryGetPose(out pose))
             {
-                position = _holderTransform.position;
                 return true;
             }
 
-            position = transform.position;
+            if (_holderTransform != null)
+            {
+                pose = new Pose(_holderTransform.position, _holderTransform.rotation);
+                return true;
+            }
+
+            pose = new Pose(transform.position, transform.rotation);
             return false;
         }
 

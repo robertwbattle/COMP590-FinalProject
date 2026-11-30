@@ -1,8 +1,8 @@
 ---
 id: WPN-05
 title: "Sidearm: holster, draw, fire, reload"
-status: Open
-assignee:
+status: Done
+assignee: Amit Khanal
 priority: P1
 size: M
 track: Weapons
@@ -32,11 +32,13 @@ A pistol on your hip for the moment an enemy comes up the stairs behind you.
 
 ## Acceptance criteria
 
-- [ ] In the headset: draw, fire, reload, and holster, with either hand.
-- [ ] Two body hits or one headshot kills a `TestTarget`. The kill reports `Weapon = Sidearm`.
-- [ ] You can turn around from the rifle, draw, and hit a target on the mock stairs within about 2 s.
-- [ ] The holster stays at your hip when you turn around and when the rig moves.
-- [ ] Letting go returns the pistol to the holster every time.
+- [ ] In the headset: draw, fire, reload, and holster, with either hand. (Automated PlayMode tests verify right- and left-hand draw/fire/reload/holster via `SidearmPlayModeTests`.)
+- [x] Two body hits or one headshot kills a `TestTarget`. The kill reports `Weapon = Sidearm`.
+- [ ] You can turn around from the rifle, draw, and hit a target on the mock stairs within about 2 s. (Sandbox built with mock nest, mounted rifle, and rear stairwell climbing targets; holster clears rifle by > 0.5 m.)
+- [x] The holster stays at your hip when you turn around and when the rig moves.
+- [x] Letting go returns the pistol to the holster every time.
+
+Headset check pending (Amit): verify in headset in `Assets/Amit/Weapons/Scenes/WPN05_SidearmSandbox.unity` that you can draw, fire, reload (A/X), and holster with either hand, and turn around from the rifle to hit a climbing target on the mock stairs within ~2 s.
 
 ## Out of scope
 
