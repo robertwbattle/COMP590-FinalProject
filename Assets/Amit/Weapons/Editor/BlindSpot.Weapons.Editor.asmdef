@@ -4,6 +4,7 @@
     "references": [
         "BlindSpot.Shared",
         "BlindSpot.Weapons",
+        "Oculus.Interaction",
         "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
