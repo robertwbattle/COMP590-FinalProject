@@ -1,7 +1,7 @@
 ---
 id: GFL-01
 title: "Run flow: ready, playing, game over, restart"
-status: In Progress
+status: Done
 assignee: Amit
 priority: P0
 size: S
@@ -31,9 +31,9 @@ The state machine for a run: wait for the player, run the game, end it when some
 
 ## Acceptance criteria
 
-- [ ] EditMode tests cover every transition, including ignored `PlayerCaught` events and double `StartRun()` calls.
-- [ ] In a sandbox with `SignalsDebugger`: start → raise `PlayerCaught` → game over → restart works, and each event fires once.
-- [ ] `RunEnded` carries the right score and wave.
+- [x] EditMode tests cover every transition, including ignored `PlayerCaught` events and double `StartRun()` calls.
+- [x] In a sandbox with `SignalsDebugger`: start → raise `PlayerCaught` → game over → restart works, and each event fires once.
+- [x] `RunEnded` carries the right score and wave.
 
 ## Out of scope
 
@@ -43,3 +43,7 @@ The state machine for a run: wait for the player, run the game, end it when some
 
 - `Assets/<YourName>/GameFlow/Prefabs/GameFlow.prefab` and scripts.
 - Shared files touched: none.
+
+## Notes
+
+- Implemented in `Assets/Amit/GameFlow/` (`GameFlow.prefab`, `RunFlowController`, `RunFlowControllerEditor`, `BuildGameFlowPrefab`, `GameFlowSandbox.unity`, and 5 passing EditMode tests in `RunFlowEditModeTests.cs`).
