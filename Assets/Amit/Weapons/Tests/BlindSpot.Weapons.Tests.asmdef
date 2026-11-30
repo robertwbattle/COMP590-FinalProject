@@ -4,6 +4,7 @@
     "references": [
         "BlindSpot.Shared",
         "BlindSpot.Weapons",
+        "Oculus.Interaction",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

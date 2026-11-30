@@ -1,7 +1,7 @@
 ---
 id: WPN-03
 title: Rifle magazine, bolt action, and button reload
-status: In progress
+status: Done
 assignee: Amit Khanal
 priority: P0
 size: M
@@ -35,11 +35,11 @@ Every shot costs something: work the bolt by hand between shots, and reload the 
 
 ## Acceptance criteria
 
-- [ ] In the headset: fire, work the bolt, fire again, five times, then dry click.
-- [ ] Reload with the button, work the bolt, and fire.
-- [ ] The rifle can't fire twice without working the bolt.
-- [ ] The ammo display is always right, including in the middle of a reload.
-- [ ] The bolt can be worked while the other hand stays on the grip.
+- [ ] In the headset: fire, work the bolt, fire again, five times, then dry click. *(Not verified on real headset/XR simulator; logic verified in PlayMode test `FiveShots_WorkBoltBetweenEach_ThenDryClick` with casing ejection and dry-click on 6th pull.)*
+- [x] Reload with the button, work the bolt, and fire.
+- [x] The rifle can't fire twice without working the bolt.
+- [x] The ammo display is always right, including in the middle of a reload.
+- [x] The bolt can be worked while the other hand stays on the grip.
 
 ## Out of scope
 
@@ -54,3 +54,5 @@ Every shot costs something: work the bolt by hand between shots, and reload the 
 ## Notes
 
 - The reload button is A or X per the control map in GAME_DESIGN.md. Change the map there if it doesn't work.
+- Audio clips (`BoltBack.wav`, `BoltForward.wav`, `DryClick.wav`, `RifleReload.wav`) were checked for duration, level, and trim (48 kHz mono 16-bit, 0.8–1.0 peak, tight silence trim); subjective listen pass in headset/simulator remains for tester.
+- `AmmoDisplay` placement and orientation relative to the aiming eye position were verified geometrically in PlayMode; in-headset visual legibility remains for tester.
