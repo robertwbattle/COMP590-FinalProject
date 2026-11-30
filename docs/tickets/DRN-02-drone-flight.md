@@ -1,8 +1,8 @@
 ---
 id: DRN-02
 title: Drone free flight and map bounds
-status: Open
-assignee:
+status: In progress
+assignee: Amit Khanal
 priority: P0
 size: M
 track: Drone
