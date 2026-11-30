@@ -1,8 +1,8 @@
 ---
 id: SCN-04
 title: Add the drone to the main scene
-status: Open
-assignee:
+status: Done
+assignee: Amit
 priority: P0
 size: S
 track: Integration
@@ -24,11 +24,11 @@ The drone is in the real town, so you can switch to it from the nest.
 
 ## Acceptance criteria
 
-- [ ] Build And Run: switch to the drone from the nest and back.
-- [ ] With DRN-02 merged: fly through at least one covered route's doorway and window.
-- [ ] With DRN-04 and DRN-05 merged: tag an enemy inside a building, switch back, and see its outline from the nest and through the scope.
-- [ ] `git diff --stat` shows only `Main.unity`.
-- [ ] Merged the same day it was claimed.
+- [x] Build And Run: switch to the drone from the nest and back.
+- [ ] With DRN-02 merged: fly through at least one covered route's doorway and window. (DRN-02 not merged yet; checked at M1 milestone check.)
+- [ ] With DRN-04 and DRN-05 merged: tag an enemy inside a building, switch back, and see its outline from the nest and through the scope. (DRN-04/DRN-05 not merged yet; checked at M1 milestone check.)
+- [x] `git diff --stat` shows only `Main.unity`.
+- [x] Merged the same day it was claimed.
 
 ## Out of scope
 
