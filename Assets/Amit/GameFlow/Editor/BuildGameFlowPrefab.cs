@@ -44,10 +44,13 @@ namespace BlindSpot.GameFlow.Editor
         private const string UiFontsDir = UiDir + "/Fonts";
         private const string UiPrefabsDir = UiDir + "/Prefabs";
         private const string UiResourcesDir = UiDir + "/Resources";
+        private const string UiAudioDir = UiDir + "/Audio";
 
         private const string ScoreTablePath = ConfigDir + "/ScoreTable.asset";
         private const string PrefabPath = PrefabsDir + "/GameFlow.prefab";
         private const string RunScreensPrefabPath = UiPrefabsDir + "/RunScreens.prefab";
+        private const string GameHudPrefabPath = UiPrefabsDir + "/GameHud.prefab";
+        private const string WaveCueClipPath = UiAudioDir + "/wave_cue.ogg";
         private const string TmpSettingsPath = UiResourcesDir + "/TMP Settings.asset";
         private const string SandboxScenePath = ScenesDir + "/GameFlowSandbox.unity";
         private const string PlayerRigPrefabPath = "Assets/Amit/Foundation/Prefabs/PlayerRig.prefab";
@@ -61,6 +64,7 @@ namespace BlindSpot.GameFlow.Editor
             "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,!?:;-+/'\"()[]%#—";
 
         private static readonly Color PanelBackgroundColor = new Color(0.06f, 0.08f, 0.11f, 0.94f);
+        private static readonly Color HudBackgroundColor = new Color(0.05f, 0.07f, 0.10f, 0.86f);
         private static readonly Color StartAccentColor = new Color(0.92f, 0.68f, 0.22f, 1f);
         private static readonly Color CaughtAccentColor = new Color(0.88f, 0.25f, 0.22f, 1f);
         private static readonly Color PrimaryTextColor = new Color(0.96f, 0.97f, 0.98f, 1f);
@@ -93,12 +97,13 @@ namespace BlindSpot.GameFlow.Editor
 
             ScoreTable scoreTable = CreateOrUpdateScoreTable();
             GameObject runScreensPrefab = BuildRunScreensPrefab(boldFont, regularFont);
-            GameObject gameFlowPrefab = BuildPrefab(scoreTable, runScreensPrefab);
+            GameObject gameHudPrefab = BuildGameHudPrefab(boldFont, regularFont);
+            GameObject gameFlowPrefab = BuildPrefab(scoreTable, runScreensPrefab, gameHudPrefab);
             BuildSandboxScene(gameFlowPrefab);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[BuildGameFlowPrefab] Built ScoreTable.asset, RunScreens.prefab, GameFlow.prefab, and GameFlowSandbox.unity cleanly.");
+            Debug.Log("[BuildGameFlowPrefab] Built ScoreTable.asset, RunScreens.prefab, GameHud.prefab, GameFlow.prefab, and GameFlowSandbox.unity cleanly.");
         }
 
         private static TMP_Settings EnsureTmpSettings()
@@ -240,8 +245,6 @@ namespace BlindSpot.GameFlow.Editor
 
             GameObject root = new GameObject("RunScreens");
             SceneManager.MoveGameObjectToScene(root, tempScene);
-            // Relative to GameFlow root (which SCN-03 places at TowerAnchors.Nest):
-            // 0.62 m in front of the player at eye/chest height (1.44 m), comfortable to poke or ray-click without hitting the parapet at Z = +0.90 m.
             root.transform.localPosition = new Vector3(0f, 1.44f, 0.62f);
             root.transform.localRotation = Quaternion.Euler(4f, 0f, 0f);
             root.transform.localScale = Vector3.one;
@@ -260,13 +263,11 @@ namespace BlindSpot.GameFlow.Editor
             canvasRect.sizeDelta = new Vector2(860f, 540f);
             canvasRect.localPosition = Vector3.zero;
             canvasRect.localRotation = Quaternion.identity;
-            canvasRect.localScale = new Vector3(0.001f, 0.001f, 0.001f); // 0.86 m x 0.54 m
+            canvasRect.localScale = new Vector3(0.001f, 0.001f, 0.001f);
 
-            // Wire Meta Interaction SDK ray + poke canvas interactables (both hands supported via PlayerRig interactors).
             QuickActionsAPI.AddRayCanvasInteraction(canvasGo, false);
             QuickActionsAPI.AddPokeCanvasInteraction(canvasGo, false);
 
-            // Build Start Panel (Ready state)
             GameObject startPanel = CreatePanelContainer(canvasGo.transform, "StartPanel", StartAccentColor);
             CreateTmpText(startPanel.transform, "TitleText", "BLIND SPOT", boldFont, 64f, PrimaryTextColor,
                 TextAlignmentOptions.Center, new Vector2(0f, 185f), new Vector2(760f, 84f));
@@ -288,7 +289,6 @@ namespace BlindSpot.GameFlow.Editor
                 new Vector2(0f, -158f), new Vector2(320f, 88f),
                 ButtonNormalColor, ButtonHighlightColor, ButtonPressedColor);
 
-            // Build Game-Over Panel (GameOver state)
             GameObject gameOverPanel = CreatePanelContainer(canvasGo.transform, "GameOverPanel", CaughtAccentColor);
             CreateTmpText(gameOverPanel.transform, "CaughtTitleText", "CAUGHT", boldFont, 68f, CaughtAccentColor,
                 TextAlignmentOptions.Center, new Vector2(0f, 185f), new Vector2(760f, 86f));
@@ -334,7 +334,113 @@ namespace BlindSpot.GameFlow.Editor
             return saved;
         }
 
-        private static GameObject BuildPrefab(ScoreTable scoreTable, GameObject runScreensPrefab)
+        private static GameObject BuildGameHudPrefab(TMP_FontAsset boldFont, TMP_FontAsset regularFont)
+        {
+            Scene tempScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            GameObject root = new GameObject("GameHud");
+            SceneManager.MoveGameObjectToScene(root, tempScene);
+            root.transform.localPosition = Vector3.zero;
+            root.transform.localRotation = Quaternion.identity;
+            root.transform.localScale = Vector3.one;
+
+            HudController hudController = root.AddComponent<HudController>();
+
+            // Non-spatial AudioSource so wave cue audio plays cleanly in both Tower and Drone modes.
+            AudioSource audioSource = root.AddComponent<AudioSource>();
+            audioSource.playOnAwake = false;
+            audioSource.loop = false;
+            audioSource.spatialBlend = 0f;
+            audioSource.volume = 0.85f;
+            AudioClip waveCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(WaveCueClipPath);
+
+            // Compact score & wave panel to the lower-left of the rifle near the parapet ledge, never blocking the scope or main approach.
+            GameObject hudPanelRoot = new GameObject("ScoreWaveHud");
+            hudPanelRoot.transform.SetParent(root.transform, false);
+            hudPanelRoot.transform.localPosition = new Vector3(-0.48f, 1.04f, 0.80f);
+            hudPanelRoot.transform.localRotation = Quaternion.Euler(10f, -26f, 0f);
+            hudPanelRoot.transform.localScale = new Vector3(0.001f, 0.001f, 0.001f); // 0.34 m x 0.136 m
+
+            Canvas hudCanvas = hudPanelRoot.AddComponent<Canvas>();
+            hudCanvas.renderMode = RenderMode.WorldSpace;
+            CanvasScaler hudScaler = hudPanelRoot.AddComponent<CanvasScaler>();
+            hudScaler.dynamicPixelsPerUnit = 2f;
+
+            RectTransform hudRect = hudPanelRoot.GetComponent<RectTransform>();
+            hudRect.sizeDelta = new Vector2(340f, 136f);
+
+            Image hudBg = hudPanelRoot.AddComponent<Image>();
+            hudBg.color = HudBackgroundColor;
+            hudBg.raycastTarget = false;
+
+            GameObject hudAccent = new GameObject("LeftAccentBar");
+            hudAccent.transform.SetParent(hudPanelRoot.transform, false);
+            RectTransform hudAccentRt = hudAccent.AddComponent<RectTransform>();
+            hudAccentRt.anchorMin = new Vector2(0f, 0f);
+            hudAccentRt.anchorMax = new Vector2(0f, 1f);
+            hudAccentRt.pivot = new Vector2(0f, 0.5f);
+            hudAccentRt.anchoredPosition = Vector2.zero;
+            hudAccentRt.sizeDelta = new Vector2(8f, 0f);
+            Image hudAccentImg = hudAccent.AddComponent<Image>();
+            hudAccentImg.color = StartAccentColor;
+            hudAccentImg.raycastTarget = false;
+
+            CreateTmpText(hudPanelRoot.transform, "ScoreLabel", "SCORE", regularFont, 20f, SecondaryTextColor,
+                TextAlignmentOptions.Left, new Vector2(8f, 38f), new Vector2(290f, 28f));
+            TMP_Text scoreValueText = CreateTmpText(hudPanelRoot.transform, "ScoreValueText", "0", boldFont, 46f,
+                PrimaryTextColor, TextAlignmentOptions.Left, new Vector2(8f, -2f), new Vector2(290f, 52f));
+            TMP_Text waveValueText = CreateTmpText(hudPanelRoot.transform, "WaveValueText", "WAVE 1", boldFont, 24f,
+                StartAccentColor, TextAlignmentOptions.Left, new Vector2(8f, -44f), new Vector2(290f, 32f));
+
+            // Large "WAVE N" cue banner high above the rifle sightline.
+            GameObject waveCueRoot = new GameObject("WaveCueBanner");
+            waveCueRoot.transform.SetParent(root.transform, false);
+            waveCueRoot.transform.localPosition = new Vector3(0f, 1.94f, 1.35f);
+            waveCueRoot.transform.localRotation = Quaternion.Euler(-6f, 0f, 0f);
+            waveCueRoot.transform.localScale = new Vector3(0.001f, 0.001f, 0.001f); // 0.90 m x 0.18 m
+
+            Canvas waveCanvas = waveCueRoot.AddComponent<Canvas>();
+            waveCanvas.renderMode = RenderMode.WorldSpace;
+            CanvasScaler waveScaler = waveCueRoot.AddComponent<CanvasScaler>();
+            waveScaler.dynamicPixelsPerUnit = 2f;
+            CanvasGroup waveCueCanvasGroup = waveCueRoot.AddComponent<CanvasGroup>();
+            waveCueCanvasGroup.alpha = 0f;
+            waveCueCanvasGroup.interactable = false;
+            waveCueCanvasGroup.blocksRaycasts = false;
+
+            RectTransform waveRect = waveCueRoot.GetComponent<RectTransform>();
+            waveRect.sizeDelta = new Vector2(900f, 180f);
+
+            Image waveBg = waveCueRoot.AddComponent<Image>();
+            waveBg.color = new Color(0.05f, 0.07f, 0.10f, 0.72f);
+            waveBg.raycastTarget = false;
+
+            TMP_Text waveCueText = CreateTmpText(waveCueRoot.transform, "WaveCueText", "WAVE 1", boldFont, 96f,
+                StartAccentColor, TextAlignmentOptions.Center, Vector2.zero, new Vector2(860f, 150f));
+
+            // Both hidden outside Playing.
+            hudPanelRoot.SetActive(false);
+            waveCueRoot.SetActive(false);
+
+            SerializedObject hudSo = new SerializedObject(hudController);
+            hudSo.FindProperty("hudVisualRoot").objectReferenceValue = hudPanelRoot;
+            hudSo.FindProperty("scoreValueText").objectReferenceValue = scoreValueText;
+            hudSo.FindProperty("waveValueText").objectReferenceValue = waveValueText;
+            hudSo.FindProperty("waveCueVisualRoot").objectReferenceValue = waveCueRoot;
+            hudSo.FindProperty("waveCueCanvasGroup").objectReferenceValue = waveCueCanvasGroup;
+            hudSo.FindProperty("waveCueText").objectReferenceValue = waveCueText;
+            hudSo.FindProperty("waveCueAudioSource").objectReferenceValue = audioSource;
+            hudSo.FindProperty("waveCueClip").objectReferenceValue = waveCueClip;
+            hudSo.FindProperty("waveCueHoldSeconds").floatValue = 1.2f;
+            hudSo.FindProperty("waveCueFadeSeconds").floatValue = 0.8f;
+            hudSo.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, GameHudPrefabPath);
+            Object.DestroyImmediate(root);
+            return saved;
+        }
+
+        private static GameObject BuildPrefab(ScoreTable scoreTable, GameObject runScreensPrefab, GameObject gameHudPrefab)
         {
             Scene tempScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -360,6 +466,10 @@ namespace BlindSpot.GameFlow.Editor
             screensSo.FindProperty("runFlow").objectReferenceValue = runFlow;
             screensSo.FindProperty("scoreKeeper").objectReferenceValue = scoreKeeper;
             screensSo.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject gameHudInstance = (GameObject)PrefabUtility.InstantiatePrefab(gameHudPrefab, tempScene);
+            gameHudInstance.name = "GameHud";
+            gameHudInstance.transform.SetParent(root.transform, false);
 
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
