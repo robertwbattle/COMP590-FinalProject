@@ -1,8 +1,8 @@
 ---
 id: WPN-02
 title: Rifle scope
-status: Open
-assignee:
+status: In progress
+assignee: Amit Khanal
 priority: P0
 size: M
 track: Weapons
