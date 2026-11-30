@@ -1,8 +1,8 @@
 ---
 id: SCN-01
 title: Add the town to the main scene and put the player in the nest
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P0
 size: S
 track: Integration
