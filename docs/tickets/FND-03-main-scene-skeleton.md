@@ -1,8 +1,8 @@
 ---
 id: FND-03
 title: Main scene skeleton with the player rig
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P0
 size: S
 track: Foundation
