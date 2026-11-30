@@ -1,8 +1,8 @@
 ---
 id: DRN-07
 title: Drone-time danger meter
-status: Open
-assignee:
+status: In progress
+assignee: Amit Khanal
 priority: P1
 size: S
 track: Drone
