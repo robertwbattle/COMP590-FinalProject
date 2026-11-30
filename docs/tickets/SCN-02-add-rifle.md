@@ -1,8 +1,8 @@
 ---
 id: SCN-02
 title: Add the rifle to the main scene
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P0
 size: S
 track: Integration
