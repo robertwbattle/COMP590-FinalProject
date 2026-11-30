@@ -3,6 +3,7 @@
     "rootNamespace": "BlindSpot.Audio.Tests",
     "references": [
         "BlindSpot.Shared",
+        "BlindSpot.Haptics",
         "BlindSpot.Audio",
         "Meta.XR.Audio",
         "UnityEngine.TestRunner",

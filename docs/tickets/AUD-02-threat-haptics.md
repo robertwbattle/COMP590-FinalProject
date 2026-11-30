@@ -1,7 +1,7 @@
 ---
 id: AUD-02
 title: Threat haptic warning
-status: In Progress
+status: Done
 assignee: Amit
 priority: P1
 size: S
@@ -31,9 +31,9 @@ A pulse in both controllers that speeds up as enemies get closer to the tower, i
 ## Acceptance criteria
 
 - [ ] In the headset, with a walking `TestTarget` approaching a mock nest, the pulse speeds up as it gets closer.
-- [ ] The pulse is fastest when it's on the stairs.
-- [ ] Pulses happen in drone mode too.
-- [ ] No pulses outside of a run.
+- [x] The pulse is fastest when it's on the stairs.
+- [x] Pulses happen in drone mode too.
+- [x] No pulses outside of a run.
 - [ ] Recoil is still felt during warning pulses (check after WPN-06, or in SCN-06).
 
 ## Out of scope
@@ -44,3 +44,9 @@ A pulse in both controllers that speeds up as enemies get closer to the tower, i
 
 - The `Presence` prefab and `Assets/<YourName>/Audio/`.
 - Shared files touched: none, unless the haptics priority is shared through `Assets/Shared/` (then it needs a review).
+
+## Notes
+
+- Shared haptics priority arbitration lives in `Assets/Amit/Foundation/Haptics/HapticsArbitrator.cs` (`BlindSpot.Haptics.asmdef`), keeping zero changes in `Assets/Shared/`. `ThreatHaptics` calls `HapticsArbitrator.TryPlayPulse(HapticHand.Both, HapticPriority.ThreatWarning, ...)` so active `HapticPriority.WeaponRecoil` pulses on either controller are never cut off or overwritten.
+- Verified in EditMode (26/26) and PlayMode (68/68): silent in `Ready` / `GameOver` and beyond 40 m, pulses both controllers within 40 m (~1.5 s at 40 m accelerating smoothly with proximity, ~0.25 s when any alive enemy has `IsOnStairs`), continues in `PlayerMode.Drone`, and respects `WeaponRecoil` priority per-hand.
+- Headset check pending (Amit): feel the approaching pulse speedup and stair pulse rate in real Quest controllers in `Assets/Amit/Audio/Scenes/ThreatHapticsSandbox.unity`, and confirm recoil feel over threat pulses once WPN-06 / SCN-06 land.

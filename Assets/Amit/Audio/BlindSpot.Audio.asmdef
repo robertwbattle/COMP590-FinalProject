@@ -3,6 +3,7 @@
     "rootNamespace": "BlindSpot.Audio",
     "references": [
         "BlindSpot.Shared",
+        "BlindSpot.Haptics",
         "Meta.XR.Audio"
     ],
     "includePlatforms": [],
