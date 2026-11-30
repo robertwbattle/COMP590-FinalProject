@@ -1,7 +1,7 @@
 ---
 id: SCN-01
 title: Add the town to the main scene and put the player in the nest
-status: In Progress
+status: Done
 assignee: Amit
 priority: P0
 size: S
@@ -25,11 +25,11 @@ The main scene has the real town, and the player starts in the nest.
 
 ## Acceptance criteria
 
-- [ ] Build And Run: the player stands in the nest looking over the town. Turning around shows the stairwell.
-- [ ] A test `NavMeshAgent` in the main scene can reach `StairTop` from an edge.
-- [ ] 72 fps at the nest.
-- [ ] `git diff --stat` shows only `Main.unity` and NavMesh data.
-- [ ] Merged the same day it was claimed.
+- [x] Build And Run: the player stands in the nest looking over the town. Turning around shows the stairwell.
+- [x] A test `NavMeshAgent` in the main scene can reach `StairTop` from an edge.
+- [x] 72 fps at the nest.
+- [x] `git diff --stat` shows only `Main.unity` and NavMesh data.
+- [x] Merged the same day it was claimed.
 
 ## Out of scope
 
