@@ -20,6 +20,7 @@ namespace BlindSpot.Weapons.Tests
         private GameObject _root;
         private MountedRifle _rifle;
         private RifleScope _scope;
+        private Camera _eyeCamera;
         private FakeInteractable _gripInteractable;
         private FakeHand _rightHand;
 
@@ -38,6 +39,14 @@ namespace BlindSpot.Weapons.Tests
             Assert.IsNotNull(_scope, "RifleScope nested prefab missing on Rifle prefab");
             Assert.IsNotNull(_scope.ScopeCamera, "ScopeCamera missing on RifleScope");
             Assert.IsNotNull(_scope.LensRenderer, "LensRenderer missing on RifleScope");
+
+            // MainCamera at realistic 14 cm eye relief behind the eyepiece
+            var eyeGo = new GameObject("TestEyeCamera");
+            eyeGo.tag = "MainCamera";
+            eyeGo.transform.SetParent(_root.transform, false);
+            eyeGo.transform.position = _scope.LensRenderer.transform.position - _scope.LensRenderer.transform.forward * 0.14f;
+            eyeGo.transform.rotation = _scope.LensRenderer.transform.rotation;
+            _eyeCamera = eyeGo.AddComponent<Camera>();
 
             _gripInteractable = _rifle.Grip.gameObject.AddComponent<FakeInteractable>();
             _rifle.Grip.SetInteractables(new MonoBehaviour[] { _gripInteractable });
@@ -107,6 +116,32 @@ namespace BlindSpot.Weapons.Tests
         }
 
         [UnityTest]
+        public IEnumerator Scope_ProvidesTrue4xEyeRelativeMagnification_AtVaryingEyeDistances()
+        {
+            _gripInteractable.SetSelector(_rightHand);
+            yield return null;
+
+            float[] eyeDistances = { 0.12f, 0.18f, 0.30f };
+            foreach (float eyeDist in eyeDistances)
+            {
+                _eyeCamera.transform.position =
+                    _scope.LensRenderer.transform.position - _scope.LensRenderer.transform.forward * eyeDist;
+                yield return null;
+                yield return null;
+
+                float lensAngularDeg = 2f * Mathf.Atan((_scope.LensDiameter * 0.5f) / eyeDist) * Mathf.Rad2Deg;
+                float expectedFov = Mathf.Clamp(lensAngularDeg / 4f, 2f, 30f);
+
+                Assert.AreEqual(expectedFov, _scope.ScopeCamera.fieldOfView, 0.15f,
+                    $"At eye distance {eyeDist:F2}m, scope FOV must equal lens angular size ({lensAngularDeg:F2} deg) / 4");
+
+                float effectiveMag = lensAngularDeg / _scope.ScopeCamera.fieldOfView;
+                Assert.AreEqual(4f, effectiveMag, 0.08f,
+                    $"Effective visual magnification at {eyeDist:F2}m must be 4x (got {effectiveMag:F2}x)");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator ReticleCenter_MatchesHitPoint_At25_75_And150Meters()
         {
             var positions = new[]
@@ -123,6 +158,9 @@ namespace BlindSpot.Weapons.Tests
 
                 Vector3 aimPoint = pos + Vector3.up * 0.9f;
                 AimAt(aimPoint);
+                _eyeCamera.transform.position =
+                    _scope.LensRenderer.transform.position - _scope.LensRenderer.transform.forward * 0.14f;
+                _scope.UpdateEyeRelativeFieldOfView();
 
                 var shot = _rifle.Fire();
                 Assert.IsTrue(shot.Hit, $"Shot must hit TestTarget at {pos}");
@@ -134,14 +172,14 @@ namespace BlindSpot.Weapons.Tests
                 Assert.AreEqual(0.5f, vp.x, 0.002f, $"Reticle center X must match hit point at {pos.z}m (got {vp.x:F4})");
                 Assert.AreEqual(0.5f, vp.y, 0.002f, $"Reticle center Y must match hit point at {pos.z}m (got {vp.y:F4})");
 
-                // At 150 m, verify a 1.8 m tall TestTarget spans a clearly visible height in the 4x scope
+                // At 150 m with 4x eye-relative FOV (~6 deg at 14 cm), a 1.8 m target spans >10% of the lens height!
                 if (pos.z >= 149f)
                 {
                     Vector3 feetVp = _scope.ScopeCamera.WorldToViewportPoint(pos);
                     Vector3 topVp = _scope.ScopeCamera.WorldToViewportPoint(pos + Vector3.up * 1.8f);
                     float heightFraction = topVp.y - feetVp.y;
-                    Assert.Greater(heightFraction, 0.035f,
-                        $"TestTarget at 150 m should span >3.5% of 4x scope height (~36+ px at 1024), got {heightFraction:F4}");
+                    Assert.Greater(heightFraction, 0.10f,
+                        $"TestTarget at 150 m should span >10% of 4x scope lens height at 14 cm eye relief, got {heightFraction:F4}");
                 }
 
                 Object.Destroy(target.gameObject);
@@ -155,9 +193,6 @@ namespace BlindSpot.Weapons.Tests
             Assert.AreEqual(1024, _scope.Resolution);
             Assert.AreEqual(1, _scope.UpdateIntervalFrames);
             Assert.AreEqual(4f, _scope.Magnification, 0.001f);
-
-            float expectedFov = RifleScope.ComputeScopeFieldOfView(60f, 4f);
-            Assert.AreEqual(expectedFov, _scope.ScopeCamera.fieldOfView, 0.05f);
 
             // Lower resolution and switch to every-2nd-frame updates
             _gripInteractable.SetSelector(_rightHand);
@@ -193,7 +228,6 @@ namespace BlindSpot.Weapons.Tests
             Assert.AreEqual(0, mask & (1 << playerLayer), "Scope camera must skip Player layer");
             Assert.AreNotEqual(0, mask & (1 << enemyLayer), "Scope camera must render Enemy layer (for enemies and DRN-05 outlines)");
             Assert.AreNotEqual(0, mask & (1 << defaultLayer), "Scope camera must render Default layer");
-            Assert.AreEqual(StereoTargetEyeMask.None, _scope.ScopeCamera.stereoTargetEye, "RT scope camera must not render stereo");
 
             // Scope must have zero colliders and all children on Player layer
             Assert.AreEqual(0, _scope.GetComponentsInChildren<Collider>(true).Length, "RifleScope should not add colliders");

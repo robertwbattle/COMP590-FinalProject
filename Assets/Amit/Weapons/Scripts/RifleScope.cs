@@ -1,3 +1,4 @@
+using BlindSpot.Shared;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -6,8 +7,9 @@ namespace BlindSpot.Weapons
     /// <summary>
     /// Magnified optical scope for the mounted rifle.
     /// Aligns its RenderTexture camera onto the barrel/muzzle axis so the crosshair center
-    /// has zero parallax at every range (25 m, 75 m, 150 m+), and only renders while the
-    /// rifle is held to save Quest frame time.
+    /// has zero parallax at every range (25 m, 75 m, 150 m+), dynamically matches the scope
+    /// camera FOV to the lens's angular size from the viewer's eye divided by magnification
+    /// for true 4x optical zoom at any eye relief, and only renders while the rifle is held.
     /// </summary>
     public class RifleScope : MonoBehaviour
     {
@@ -18,11 +20,15 @@ namespace BlindSpot.Weapons
         [SerializeField] private MountedRifle _rifle;
         [SerializeField] private Camera _scopeCamera;
         [SerializeField] private MeshRenderer _lensRenderer;
+        [Tooltip("Optional viewer eye override; uses Camera.main or PlayerRigRefs.Head if unassigned.")]
+        [SerializeField] private Transform _eyeTransform;
 
         [Header("Optics")]
         [SerializeField] private float _magnification = 4f;
-        [Tooltip("Reference 1x vertical field of view used to compute magnified scope FOV.")]
-        [SerializeField] private float _referenceFieldOfView = 60f;
+        [Tooltip("Fallback eye-to-lens distance (m) used when no main camera is present.")]
+        [SerializeField] private float _fallbackEyeDistance = 0.15f;
+        [SerializeField] private float _minFieldOfView = 2f;
+        [SerializeField] private float _maxFieldOfView = 30f;
         [SerializeField] private float _nearClip = 0.15f;
         [SerializeField] private float _farClip = 350f;
         [SerializeField] private bool _alignCameraToMuzzleAxis = true;
@@ -35,6 +41,7 @@ namespace BlindSpot.Weapons
 
         private RenderTexture _renderTexture;
         private Material _lensMaterialInstance;
+        private PlayerRigRefs _cachedRigRefs;
         private int _frameCounter;
         private bool _wasActive;
 
@@ -47,6 +54,11 @@ namespace BlindSpot.Weapons
         public int UpdateIntervalFrames => _updateIntervalFrames;
         public bool IsActive => _rifle != null && _rifle.IsHeld;
         public int CameraRenderCount { get; private set; }
+
+        /// <summary>Physical diameter of the circular lens quad in meters.</summary>
+        public float LensDiameter => _lensRenderer != null
+            ? Mathf.Max(0.01f, _lensRenderer.transform.lossyScale.y)
+            : 0.06f;
 
         private void Awake()
         {
@@ -64,6 +76,7 @@ namespace BlindSpot.Weapons
             ConfigureCamera();
             AllocateRenderTexture();
             AlignCameraToMuzzle();
+            UpdateEyeRelativeFieldOfView();
             ApplyActiveState(false);
         }
 
@@ -100,6 +113,7 @@ namespace BlindSpot.Weapons
             }
 
             AlignCameraToMuzzle();
+            UpdateEyeRelativeFieldOfView();
 
             if (_updateIntervalFrames <= 1)
             {
@@ -147,10 +161,14 @@ namespace BlindSpot.Weapons
         public void SetMagnification(float magnification)
         {
             _magnification = Mathf.Max(1f, magnification);
-            if (_scopeCamera != null)
-            {
-                _scopeCamera.fieldOfView = ComputeScopeFieldOfView(_referenceFieldOfView, _magnification);
-            }
+            UpdateEyeRelativeFieldOfView();
+        }
+
+        /// <summary>Overrides the eye transform used for dynamic FOV computation (null reverts to Camera.main).</summary>
+        public void SetEyeTransform(Transform eye)
+        {
+            _eyeTransform = eye;
+            UpdateEyeRelativeFieldOfView();
         }
 
         /// <summary>Aligns the scope camera position and rotation onto the rifle muzzle ray.</summary>
@@ -164,24 +182,73 @@ namespace BlindSpot.Weapons
             _scopeCamera.transform.SetPositionAndRotation(_rifle.Muzzle.position, _rifle.Muzzle.rotation);
         }
 
-        /// <summary>Computes vertical FOV for a given optical magnification relative to a 1x reference FOV.</summary>
-        public static float ComputeScopeFieldOfView(float referenceFovDegrees, float magnification)
+        /// <summary>
+        /// Sets the scope camera vertical FOV from the lens's angular size as seen by the viewer's
+        /// eye divided by magnification, producing true Nx apparent magnification at any eye distance.
+        /// </summary>
+        public void UpdateEyeRelativeFieldOfView()
         {
-            float halfRad = Mathf.Clamp(referenceFovDegrees, 10f, 120f) * 0.5f * Mathf.Deg2Rad;
+            if (_scopeCamera == null) return;
+
+            float eyeDistance = _fallbackEyeDistance;
+            Transform eye = ResolveEyeTransform();
+            if (eye != null && _lensRenderer != null)
+            {
+                eyeDistance = Vector3.Distance(eye.position, _lensRenderer.transform.position);
+            }
+
+            _scopeCamera.fieldOfView = ComputeEyeRelativeFieldOfView(
+                LensDiameter, eyeDistance, _magnification, _minFieldOfView, _maxFieldOfView);
+        }
+
+        /// <summary>Computes scope vertical FOV = (lens angular diameter from eye) / magnification, clamped.</summary>
+        public static float ComputeEyeRelativeFieldOfView(
+            float lensDiameter,
+            float eyeDistance,
+            float magnification,
+            float minFov = 2f,
+            float maxFov = 30f)
+        {
+            float radius = Mathf.Max(0.005f, lensDiameter * 0.5f);
+            float dist = Mathf.Max(0.05f, eyeDistance);
             float mag = Mathf.Max(1f, magnification);
-            return 2f * Mathf.Atan(Mathf.Tan(halfRad) / mag) * Mathf.Rad2Deg;
+
+            float lensAngularDiameterDeg = 2f * Mathf.Atan(radius / dist) * Mathf.Rad2Deg;
+            float fov = lensAngularDiameterDeg / mag;
+            return Mathf.Clamp(fov, minFov, maxFov);
+        }
+
+        private Transform ResolveEyeTransform()
+        {
+            if (_eyeTransform != null)
+            {
+                return _eyeTransform;
+            }
+
+            Camera mainCam = Camera.main;
+            if (mainCam != null && mainCam != _scopeCamera)
+            {
+                return mainCam.transform;
+            }
+
+            if (_cachedRigRefs == null)
+            {
+                _cachedRigRefs = FindFirstObjectByType<PlayerRigRefs>();
+            }
+
+            return _cachedRigRefs != null ? _cachedRigRefs.Head : null;
         }
 
         private void ConfigureCamera()
         {
             if (_scopeCamera == null) return;
 
-            _scopeCamera.fieldOfView = ComputeScopeFieldOfView(_referenceFieldOfView, _magnification);
+            _scopeCamera.fieldOfView = ComputeEyeRelativeFieldOfView(
+                LensDiameter, _fallbackEyeDistance, _magnification, _minFieldOfView, _maxFieldOfView);
             _scopeCamera.nearClipPlane = _nearClip;
             _scopeCamera.farClipPlane = _farClip;
             _scopeCamera.depth = -10f;
             _scopeCamera.clearFlags = CameraClearFlags.Skybox;
-            _scopeCamera.stereoTargetEye = StereoTargetEyeMask.None;
             _scopeCamera.allowMSAA = false;
 
             // Render everything except the Player layer (hands/rifle) so enemies, town,

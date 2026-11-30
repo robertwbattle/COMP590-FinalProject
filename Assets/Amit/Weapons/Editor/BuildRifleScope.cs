@@ -18,6 +18,9 @@ namespace BlindSpot.Weapons.Editor
         private const string BezelMaterialPath = "Assets/Amit/Weapons/Materials/RifleScopeBezel.mat";
         private const string LensShaderName = "BlindSpot/RifleScopeLens";
 
+        private const float LensDiameter = 0.060f;
+        private const float BezelDiameter = 0.064f;
+
         [MenuItem("BlindSpot/Weapons/Build Rifle Scope Prefab")]
         public static void Build()
         {
@@ -27,7 +30,6 @@ namespace BlindSpot.Weapons.Editor
             Material lensMat = CreateOrUpdateLensMaterial();
             Material bezelMat = CreateOrUpdateBezelMaterial();
 
-            // Measure the rifle model's top scope bounds inside Rifle.prefab to place the eyepiece cleanly.
             Vector3 eyepieceLocalPos = MeasureScopeEyepieceLocalPosition();
             Vector3 muzzleLocalPos = MeasureMuzzleLocalPosition();
 
@@ -47,15 +49,15 @@ namespace BlindSpot.Weapons.Editor
             eyepiece.transform.localPosition = eyepieceLocalPos;
             eyepiece.transform.localRotation = Quaternion.identity;
 
-            // Matte bezel ring framing the circular lens (subtle dark rim around lens edge)
+            // Matte bezel ring framing the circular lens
             GameObject bezel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             bezel.name = "Bezel";
             bezel.layer = playerLayer;
             Object.DestroyImmediate(bezel.GetComponent<Collider>());
             bezel.transform.SetParent(eyepiece.transform, false);
-            bezel.transform.localPosition = new Vector3(0f, 0f, 0.008f);
+            bezel.transform.localPosition = new Vector3(0f, 0f, 0.012f);
             bezel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            bezel.transform.localScale = new Vector3(0.046f, 0.010f, 0.046f);
+            bezel.transform.localScale = new Vector3(BezelDiameter, 0.014f, BezelDiameter);
             var bezelRenderer = bezel.GetComponent<MeshRenderer>();
             bezelRenderer.sharedMaterial = bezelMat;
             bezelRenderer.shadowCastingMode = ShadowCastingMode.Off;
@@ -68,7 +70,7 @@ namespace BlindSpot.Weapons.Editor
             lens.transform.SetParent(eyepiece.transform, false);
             lens.transform.localPosition = new Vector3(0f, 0f, -0.0025f);
             lens.transform.localRotation = Quaternion.identity;
-            lens.transform.localScale = new Vector3(0.044f, 0.044f, 1f);
+            lens.transform.localScale = new Vector3(LensDiameter, LensDiameter, 1f);
             var lensRenderer = lens.GetComponent<MeshRenderer>();
             lensRenderer.sharedMaterial = lensMat;
             lensRenderer.shadowCastingMode = ShadowCastingMode.Off;
@@ -83,12 +85,11 @@ namespace BlindSpot.Weapons.Editor
 
             Camera scopeCam = camGo.AddComponent<Camera>();
             scopeCam.enabled = false;
-            scopeCam.fieldOfView = RifleScope.ComputeScopeFieldOfView(60f, 4f);
+            scopeCam.fieldOfView = RifleScope.ComputeEyeRelativeFieldOfView(LensDiameter, 0.15f, 4f);
             scopeCam.nearClipPlane = 0.15f;
             scopeCam.farClipPlane = 350f;
             scopeCam.depth = -10f;
             scopeCam.clearFlags = CameraClearFlags.Skybox;
-            scopeCam.stereoTargetEye = StereoTargetEyeMask.None;
             scopeCam.allowMSAA = false;
             scopeCam.cullingMask = ~(1 << playerLayer);
 
@@ -103,7 +104,9 @@ namespace BlindSpot.Weapons.Editor
             so.FindProperty("_scopeCamera").objectReferenceValue = scopeCam;
             so.FindProperty("_lensRenderer").objectReferenceValue = lensRenderer;
             so.FindProperty("_magnification").floatValue = 4f;
-            so.FindProperty("_referenceFieldOfView").floatValue = 60f;
+            so.FindProperty("_fallbackEyeDistance").floatValue = 0.15f;
+            so.FindProperty("_minFieldOfView").floatValue = 2f;
+            so.FindProperty("_maxFieldOfView").floatValue = 30f;
             so.FindProperty("_nearClip").floatValue = 0.15f;
             so.FindProperty("_farClip").floatValue = 350f;
             so.FindProperty("_alignCameraToMuzzleAxis").boolValue = true;
@@ -152,8 +155,7 @@ namespace BlindSpot.Weapons.Editor
 
         private static Vector3 MeasureScopeEyepieceLocalPosition()
         {
-            // Fallback matches AmmoDisplay height (y=0.092) and scope rear (z=-0.43)
-            Vector3 fallback = new Vector3(0f, 0.092f, -0.435f);
+            Vector3 fallback = new Vector3(0f, 0.098f, -0.375f);
 
             GameObject rifleRoot = PrefabUtility.LoadPrefabContents(RiflePrefabPath);
             try
@@ -161,7 +163,6 @@ namespace BlindSpot.Weapons.Editor
                 Transform pivot = rifleRoot.transform.Find("Pivot");
                 if (pivot == null) return fallback;
 
-                // Inspect mesh vertices in Pivot space to locate the upper scope tube rear face!
                 float maxY = float.NegativeInfinity;
                 float scopeRearZ = float.PositiveInfinity;
                 float scopeTopY = float.NegativeInfinity;
@@ -185,7 +186,6 @@ namespace BlindSpot.Weapons.Editor
 
                 if (maxY > 0.06f && maxY < 0.25f)
                 {
-                    // Vertices near the top of the rifle (within 4.5 cm of maxY) belong to the scope tube
                     float scopeThresholdY = maxY - 0.042f;
                     foreach (var mf in pivot.GetComponentsInChildren<MeshFilter>(true))
                     {
@@ -211,8 +211,9 @@ namespace BlindSpot.Weapons.Editor
                     if (scopeRearZ < 0f && scopeRearZ > -0.7f)
                     {
                         float centerY = (scopeTopY + scopeBotY) * 0.5f;
+                        // Extend eyepiece slightly rearward (~1.6 cm) for comfortable 12-18 cm VR eye relief
                         Debug.Log($"[BuildRifleScope] Measured scope tube: maxY={maxY:F4}, centerY={centerY:F4}, rearZ={scopeRearZ:F4}");
-                        return new Vector3(0f, centerY, scopeRearZ - 0.004f);
+                        return new Vector3(0f, centerY, scopeRearZ - 0.016f);
                     }
                 }
             }
