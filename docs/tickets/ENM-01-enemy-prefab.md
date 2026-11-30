@@ -1,7 +1,7 @@
 ---
 id: ENM-01
 title: "Enemy prefab: hit zones, health, death, tags"
-status: In Progress
+status: Done
 assignee: Amit
 priority: P0
 size: M
@@ -36,11 +36,11 @@ An enemy that can be shot, tagged, and killed, and that tells the rest of the ga
 
 ## Acceptance criteria
 
-- [ ] A body hit for 100 kills. A head hit for 50 kills. A body hit for 50 doesn't.
-- [ ] `EnemyKilled` fires exactly once per death, with the right values for weapon, headshot, through-wall, was-tagged, and flanker.
-- [ ] `Tag()` fires `EnemyTagged` once; a second call does nothing.
-- [ ] The `ActiveEnemies` count goes up on spawn and down on death.
-- [ ] The damage cases are covered by a PlayMode test, or by written manual test steps in the PR.
+- [x] A body hit for 100 kills. A head hit for 50 kills. A body hit for 50 doesn't.
+- [x] `EnemyKilled` fires exactly once per death, with the right values for weapon, headshot, through-wall, was-tagged, and flanker.
+- [x] `Tag()` fires `EnemyTagged` once; a second call does nothing.
+- [x] The `ActiveEnemies` count goes up on spawn and down on death.
+- [x] The damage cases are covered by a PlayMode test, or by written manual test steps in the PR.
 
 ## Out of scope
 
@@ -56,3 +56,4 @@ An enemy that can be shot, tagged, and killed, and that tells the rest of the ga
 ## Notes
 
 - Use `TestTarget` from FND-02 as a reference. The real enemy should behave the same way toward the other systems.
+- Implemented in `Assets/Amit/Enemies/` (`Enemy.prefab`, `EnemyController`, `DebugMouseShooter`, `EnemySandbox.unity`, `BuildEnemyPrefab`, and 4 passing PlayMode tests in `EnemyPrefabPlayModeTests.cs`).
