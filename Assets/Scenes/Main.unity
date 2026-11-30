@@ -119,6 +119,76 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1001 &43031359
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1187387833}
+    m_Modifications:
+    - target: {fileID: 5543018242992944211, guid: bddf6a61e63954c39a86da9fe0a9a4b4, type: 3}
+      propertyPath: m_Name
+      value: Drone
+      objectReference: {fileID: 0}
+    - target: {fileID: 8950957600542649112, guid: bddf6a61e63954c39a86da9fe0a9a4b4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8950957600542649112, guid: bddf6a61e63954c39a86da9fe0a9a4b4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 16.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8950957600542649112, guid: bddf6a61e63954c39a86da9fe0a9a4b4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8950957600542649112, guid: bddf6a61e63954c39a86da9fe0a9a4b4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8950957600542649112, guid: bddf6a61e63954c39a86da9fe0a9a4b4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8950957600542649112, guid: bddf6a61e63954c39a86da9fe0a9a4b4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8950957600542649112, guid: bddf6a61e63954c39a86da9fe0a9a4b4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8950957600542649112, guid: bddf6a61e63954c39a86da9fe0a9a4b4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8950957600542649112, guid: bddf6a61e63954c39a86da9fe0a9a4b4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8950957600542649112, guid: bddf6a61e63954c39a86da9fe0a9a4b4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8973314530699026214, guid: bddf6a61e63954c39a86da9fe0a9a4b4, type: 3}
+      propertyPath: playerRig
+      value: 
+      objectReference: {fileID: 1443559083}
+    - target: {fileID: 8973314530699026214, guid: bddf6a61e63954c39a86da9fe0a9a4b4, type: 3}
+      propertyPath: towerAnchors
+      value: 
+      objectReference: {fileID: 645883220}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: bddf6a61e63954c39a86da9fe0a9a4b4, type: 3}
+--- !u!4 &43031360 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8950957600542649112, guid: bddf6a61e63954c39a86da9fe0a9a4b4, type: 3}
+  m_PrefabInstance: {fileID: 43031359}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &234173223
 GameObject:
   m_ObjectHideFlags: 0
@@ -213,6 +283,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 264579610515210393, guid: 059381778e2f443c1b1c3dbab66ee658, type: 3}
   m_PrefabInstance: {fileID: 645883218}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &645883220 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4525712359535944101, guid: 059381778e2f443c1b1c3dbab66ee658, type: 3}
+  m_PrefabInstance: {fileID: 645883218}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8683eb8e23c7f4ee9af3f3f7faa0a083, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlindSpot.Shared::BlindSpot.Shared.TowerAnchors
 --- !u!1001 &1053922959
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -303,7 +384,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 43031360}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1207437420
@@ -396,6 +478,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 376c65a18abf54d9ea784742fbfc7026, type: 3}
+--- !u!114 &1443559083 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3917328764767559963, guid: 376c65a18abf54d9ea784742fbfc7026, type: 3}
+  m_PrefabInstance: {fileID: 1443559082}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c86ce900d627d44bdaa26ef1299060b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlindSpot.Shared::BlindSpot.Shared.PlayerRigRefs
 --- !u!1 &1573024748
 GameObject:
   m_ObjectHideFlags: 0
