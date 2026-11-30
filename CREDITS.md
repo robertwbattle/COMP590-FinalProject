@@ -23,6 +23,7 @@ Assets under `Assets/Amit/World/`, `Assets/Amit/Enemies/`, `Assets/Amit/GameFlow
 | Bricks 097 (1K color & normal) | ambientCG | https://ambientcg.com/view?id=Bricks097 | CC0 1.0 | `Assets/Amit/World/ThirdParty/AmbientCG_Textures/` |
 | Wood Floor 040 (1K color & normal) | ambientCG | https://ambientcg.com/view?id=WoodFloor040 | CC0 1.0 | `Assets/Amit/World/ThirdParty/AmbientCG_Textures/` |
 | Paving Stones 141 (1K color & normal) | ambientCG | https://ambientcg.com/view?id=PavingStones141 | CC0 1.0 | `Assets/Amit/World/ThirdParty/AmbientCG_Textures/` |
+| Chakra Petch (Regular & Bold TTF) | Cadson Demak | https://github.com/google/fonts/tree/main/ofl/chakrapetch | SIL OFL 1.1 | `Assets/Amit/GameFlow/UI/Fonts/` |
 
 ## Other
 

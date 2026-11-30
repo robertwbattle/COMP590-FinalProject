@@ -4,6 +4,9 @@
     "references": [
         "BlindSpot.Shared",
         "BlindSpot.GameFlow",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Oculus.Interaction",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

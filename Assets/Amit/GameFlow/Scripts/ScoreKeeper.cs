@@ -1,3 +1,4 @@
+using System;
 using BlindSpot.Shared;
 using UnityEngine;
 
@@ -15,6 +16,9 @@ namespace BlindSpot.GameFlow
         private int currentScore;
         private int bestScore;
         private bool isNewBest;
+
+        /// <summary>Raised after RunEnded has updated BestScore and IsNewBest, regardless of listener registration order.</summary>
+        public event Action<RunResult, int, bool> RunResultEvaluated;
 
         public ScoreTable ScoreTable
         {
@@ -129,6 +133,8 @@ namespace BlindSpot.GameFlow
             {
                 isNewBest = false;
             }
+
+            RunResultEvaluated?.Invoke(result, bestScore, isNewBest);
         }
     }
 }
