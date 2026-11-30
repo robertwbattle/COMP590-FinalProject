@@ -1,0 +1,20 @@
+{
+    "name": "BlindSpot.Audio.Editor",
+    "rootNamespace": "BlindSpot.Audio.Editor",
+    "references": [
+        "BlindSpot.Shared",
+        "BlindSpot.Audio",
+        "Meta.XR.Audio"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

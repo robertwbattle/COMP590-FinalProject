@@ -28,6 +28,16 @@ Assets under `Assets/Amit/World/`, `Assets/Amit/Enemies/`, `Assets/Amit/GameFlow
 | Chakra Petch (Regular & Bold TTF) | Cadson Demak | https://github.com/google/fonts/tree/main/ofl/chakrapetch | SIL OFL 1.1 | `Assets/Amit/GameFlow/UI/Fonts/` |
 | Interface Sounds: `bong_001.ogg` (renamed `wave_cue.ogg`) | Kenney | https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Assets/Amit/GameFlow/UI/Audio/wave_cue.ogg` |
 
+## Audio
+
+Assets under `Assets/Amit/Audio/`.
+
+| Asset | Author | Source | License | Location in repo |
+|---|---|---|---|---|
+| Wind Whoosh Loop (`wind_whoosh_loop.ogg`) | SketchMan3 | https://opengameart.org/content/wind-whoosh-loop | CC0 1.0 | `Assets/Amit/Audio/ThirdParty/SketchMan3_WindWhoosh/wind_whoosh_loop.ogg` |
+| Crow Caw (`crow_caw.wav`) | zeroisnotnull | https://opengameart.org/content/crow-caw | CC0 1.0 | `Assets/Amit/Audio/ThirdParty/ZeroIsNotNull_CrowCaw/crow_caw.wav` |
+| 50 RPG Sound Effects (`cloth1..4.ogg`, `creak1..3.ogg`, `footstep00..03.ogg`) | Kenney | https://opengameart.org/content/50-rpg-sound-effects | CC0 1.0 | `Assets/Amit/Audio/ThirdParty/Kenney_RPGSoundEffects/` |
+
 ## Other
 
 Anything else (for example packages or fonts used project-wide).
