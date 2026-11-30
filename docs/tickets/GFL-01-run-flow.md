@@ -1,8 +1,8 @@
 ---
 id: GFL-01
 title: "Run flow: ready, playing, game over, restart"
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P0
 size: S
 track: Game flow
