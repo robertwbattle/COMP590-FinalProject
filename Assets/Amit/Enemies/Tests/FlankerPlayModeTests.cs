@@ -40,6 +40,19 @@ namespace BlindSpot.Enemies.Tests
         public void TearDown()
         {
             Time.timeScale = 1f;
+
+            // Destroy every enemy spawned during the test so no colliders leak into later tests.
+            EnemyController[] leftoverEnemies = Object.FindObjectsByType<EnemyController>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None);
+            for (int i = 0; i < leftoverEnemies.Length; i++)
+            {
+                if (leftoverEnemies[i] != null)
+                {
+                    Object.DestroyImmediate(leftoverEnemies[i].gameObject);
+                }
+            }
+
             for (int i = 0; i < spawned.Count; i++)
             {
                 if (spawned[i] != null)
