@@ -172,6 +172,8 @@ GameObject:
   m_Component:
   - component: {fileID: 9069105318979985065}
   - component: {fileID: 2204286530419545504}
+  - component: {fileID: 8479768507889012513}
+  - component: {fileID: 5080163187363621339}
   m_Layer: 7
   m_Name: Enemy
   m_TagString: Untagged
@@ -216,6 +218,48 @@ MonoBehaviour:
   - {fileID: 707660739649581777}
   - {fileID: 1944694620063693161}
   isFlanker: 0
+--- !u!195 &8479768507889012513
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1732131117870644365}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.28
+  m_Speed: 1.5
+  m_Acceleration: 12
+  avoidancePriority: 50
+  m_AngularSpeed: 360
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 0
+  m_AutoRepath: 1
+  m_Height: 1.8
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 1
+--- !u!114 &5080163187363621339
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1732131117870644365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e59b8b19a1eca4b718928f71c8bc03e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlindSpot.Enemies::BlindSpot.Enemies.EnemyNavigator
+  walkSpeed: 1.5
+  stairSpeed: 1.5
+  waypointReachRadius: 0.85
+  stairBottomReachRadius: 0.95
+  stairTopReachRadius: 0.5
+  navMeshSnapRadius: 2.5
+  allowWaypointFallback: 1
+  fallbackTurnSpeed: 8
 --- !u!1 &6681578795986540287
 GameObject:
   m_ObjectHideFlags: 0
