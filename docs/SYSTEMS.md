@@ -70,58 +70,75 @@ flowchart LR
 
 ## Contracts
 
-This is a starting proposal. FND-02 writes the real code and updates this section to match it. Namespace: `BlindSpot.Shared`.
+Implemented in `Assets/Shared/Scripts/` (assembly `BlindSpot.Shared`, auto-referenced by default scripts; reference `BlindSpot.Shared` in any custom `.asmdef` or test assembly). Namespace: `BlindSpot.Shared`.
 
 ```csharp
 // Enums
-enum RunState    { Ready, Playing, GameOver }
-enum PlayerMode  { Tower, Drone }
-enum DangerStage { Safe, Footsteps, Stairs }
-enum WeaponType  { Rifle, Sidearm }
-enum HitZoneType { Body, Head }
+public enum RunState    { Ready, Playing, GameOver }
+public enum PlayerMode  { Tower, Drone }
+public enum DangerStage { Safe, Footsteps, Stairs }
+public enum WeaponType  { Rifle, Sidearm }
+public enum HitZoneType { Body, Head }
 
-// Data
-struct HitInfo   { WeaponType Weapon; float Damage; Vector3 Point; Vector3 Direction; bool ThroughWall; }
-struct KillInfo  { WeaponType Weapon; bool Headshot; bool ThroughWall; bool WasTagged; bool IsFlanker; Vector3 Position; }
-struct RunResult { int Score; int WaveReached; }
+// Data ([Serializable])
+public struct HitInfo   { public WeaponType Weapon; public float Damage; public Vector3 Point; public Vector3 Direction; public bool ThroughWall; }
+public struct KillInfo  { public WeaponType Weapon; public bool Headshot; public bool ThroughWall; public bool WasTagged; public bool IsFlanker; public Vector3 Position; }
+public struct RunResult { public int Score; public int WaveReached; }
 
 // Interfaces (implemented by the enemy, and by TestTarget for testing)
-interface IDamageable { bool IsAlive { get; } void TakeHit(HitInfo hit, HitZoneType zone); }
-interface ITaggable   { bool IsTagged { get; } void Tag(); IReadOnlyList<Renderer> Renderers { get; } }
-interface IEnemyInfo  { Transform Transform { get; } Vector3 Velocity { get; } bool IsAlive { get; }
-                        bool IsOnStairs { get; } bool IsFlanker { get; } }
+public interface IDamageable { bool IsAlive { get; } void TakeHit(HitInfo hit, HitZoneType zone); }
+public interface ITaggable   { bool IsTagged { get; } void Tag(); IReadOnlyList<Renderer> Renderers { get; } }
+public interface IEnemyInfo  { Transform Transform { get; } Vector3 Velocity { get; } bool IsAlive { get; }
+                               bool IsOnStairs { get; } bool IsFlanker { get; } }
 
 // Marker and reference components
-class HitZone           : MonoBehaviour { HitZoneType Zone; IDamageable Owner; }   // every enemy collider
-class PenetrableSurface : MonoBehaviour { }                                         // thin walls, doors, fences
-class TowerAnchors      : MonoBehaviour { Transform Nest, RifleMount, StairBottom, StairTop,
-                                                    BackApproach, DroneLaunch; }   // on the tower
-class MapBounds         : MonoBehaviour { Bounds Bounds; }                          // box around the town
-class PlayerRigRefs     : MonoBehaviour { Transform Root, Head, LeftHand, RightHand; }
+public class HitZone           : MonoBehaviour { public HitZoneType Zone { get; set; } public IDamageable Owner { get; set; } }
+public class PenetrableSurface : MonoBehaviour { }
+public class TowerAnchors      : MonoBehaviour { public Transform Nest, RifleMount, StairBottom, StairTop, BackApproach, DroneLaunch; }
+public class MapBounds         : MonoBehaviour { public Bounds Bounds { get; set; } public bool Contains(Vector3 worldPoint); public Vector3 ClampPoint(Vector3 worldPoint); }
+public class PlayerRigRefs     : MonoBehaviour { public Transform Root, Head, LeftHand, RightHand; }
 
 // Signals
-static class GameSignals
+public static class GameSignals
 {
     // Events
-    event Action               RunStarted;
-    event Action<RunResult>    RunEnded;
-    event Action<IEnemyInfo>   PlayerCaught;
-    event Action<int>          WaveStarted, WaveCleared;
-    event Action<IEnemyInfo>   EnemySpawned;
-    event Action<KillInfo>     EnemyKilled;
-    event Action<ITaggable>    EnemyTagged;
-    event Action<PlayerMode>   ModeChanged;
-    event Action<DangerStage>  DangerStageChanged;
-    event Action<int>          ScoreChanged;
+    public static event Action               RunStarted;
+    public static event Action<RunResult>    RunEnded;
+    public static event Action<IEnemyInfo>   PlayerCaught;
+    public static event Action<int>          WaveStarted, WaveCleared;
+    public static event Action<IEnemyInfo>   EnemySpawned;
+    public static event Action<KillInfo>     EnemyKilled;
+    public static event Action<ITaggable>    EnemyTagged;
+    public static event Action<PlayerMode>   ModeChanged;
+    public static event Action<DangerStage>  DangerStageChanged;
+    public static event Action<int>          ScoreChanged;
 
     // State
-    RunState    RunState;
-    PlayerMode  CurrentMode;
-    float       DroneDangerSeconds;
-    DangerStage DangerStage;
-    int         CurrentWave;
-    int         Score;
-    IReadOnlyList<IEnemyInfo> ActiveEnemies;   // Register / Unregister
+    public static RunState    RunState { get; set; }
+    public static PlayerMode  CurrentMode { get; set; }
+    public static float       DroneDangerSeconds { get; set; }
+    public static DangerStage DangerStage { get; set; }
+    public static int         CurrentWave { get; set; }
+    public static int         Score { get; set; }
+    public static IReadOnlyList<IEnemyInfo> ActiveEnemies { get; }
+
+    // Registration & lifecycle reset (runs on SubsystemRegistration even with domain reload off)
+    public static void Reset();
+    public static void Register(IEnemyInfo enemy);
+    public static void Unregister(IEnemyInfo enemy);
+
+    // Raise helpers (RaiseWaveStarted, RaiseModeChanged, RaiseDangerStageChanged, and RaiseScoreChanged also update their matching state property)
+    public static void RaiseRunStarted();
+    public static void RaiseRunEnded(RunResult result);
+    public static void RaisePlayerCaught(IEnemyInfo enemy);
+    public static void RaiseWaveStarted(int wave);
+    public static void RaiseWaveCleared(int wave);
+    public static void RaiseEnemySpawned(IEnemyInfo enemy);
+    public static void RaiseEnemyKilled(KillInfo kill);
+    public static void RaiseEnemyTagged(ITaggable target);
+    public static void RaiseModeChanged(PlayerMode mode);
+    public static void RaiseDangerStageChanged(DangerStage stage);
+    public static void RaiseScoreChanged(int score);
 }
 ```
 
@@ -153,11 +170,11 @@ One writer per signal. Anyone can read.
 
 FND-02 adds these once, in its own commit (`ProjectSettings/TagManager.asset` is a shared file).
 
-| Layer | Used for |
-|---|---|
-| `Player` | Rig, hands, held weapons. Weapon raycasts ignore it. |
-| `Enemy` | Enemy colliders and hit zones. |
-| `Drone` | The drone body. Weapon raycasts ignore it. |
+| Layer | Slot | Used for |
+|---|---|---|
+| `Player` | 6 | Rig, hands, held weapons. Weapon raycasts ignore it. |
+| `Enemy` | 7 | Enemy colliders and hit zones. |
+| `Drone` | 8 | The drone body. Weapon raycasts ignore it. |
 
 ## Testing without the other systems
 

@@ -1,8 +1,8 @@
 ---
 id: FND-02
 title: Shared contracts, physics layers, and test helpers
-status: Open
-assignee:
+status: Done
+assignee: Amit Khanal
 priority: P0
 size: M
 track: Foundation
@@ -42,13 +42,13 @@ Create `Assets/Shared/`: the small set of interfaces, components, and signals th
 
 ## Acceptance criteria
 
-- [ ] The project compiles with no errors or warnings from `Assets/Shared/`.
-- [ ] Every type listed in SYSTEMS.md exists, and SYSTEMS.md matches the code.
-- [ ] In a test scene, raycasting `TestTarget`'s head for 50 damage kills it, and the body for 50 doesn't. `EnemyKilled` fires once per death with the right values.
-- [ ] Calling `Tag()` on `TestTarget` turns it red and fires `EnemyTagged` once. A second call does nothing.
-- [ ] `SignalsDebugger` can raise every event and set every state value in Play Mode.
-- [ ] Entering Play Mode twice in a row doesn't leave stale subscribers or values (check with domain reload off).
-- [ ] The layers are in their own commit.
+- [x] The project compiles with no errors or warnings from `Assets/Shared/`.
+- [x] Every type listed in SYSTEMS.md exists, and SYSTEMS.md matches the code.
+- [x] In a test scene, raycasting `TestTarget`'s head for 50 damage kills it, and the body for 50 doesn't. `EnemyKilled` fires once per death with the right values.
+- [x] Calling `Tag()` on `TestTarget` turns it red and fires `EnemyTagged` once. A second call does nothing.
+- [x] `SignalsDebugger` can raise every event and set every state value in Play Mode.
+- [x] Entering Play Mode twice in a row doesn't leave stale subscribers or values (check with domain reload off).
+- [x] The layers are in their own commit.
 - [ ] AGENTS.md lists `Assets/Shared/`. The PR has a teammate's approval.
 
 ## Out of scope
@@ -65,3 +65,5 @@ Create `Assets/Shared/`: the small set of interfaces, components, and signals th
 
 - Keep it small. It's easier to add a signal later than to remove one that three people use.
 - This ticket doesn't need the Meta SDK, so it can start right away, alongside FND-01.
+- `AGENTS.md` has been updated to list `Assets/Shared/`; leaving the last checkbox unticked pending teammate PR approval.
+- Verified with 4/4 Unity PlayMode tests in `Assets/Shared/Testing/Tests/SharedContractsPlayModeTests.cs` (zero compiler errors or warnings).

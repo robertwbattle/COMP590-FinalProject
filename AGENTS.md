@@ -27,6 +27,7 @@ Each person works inside their own folder:
 
 Shared files (coordinate before changing; a PR that touches them needs a teammate review):
 
+- `Assets/Shared/`
 - `ProjectSettings/`
 - `Packages/manifest.json`, `Packages/packages-lock.json`
 - `Assets/Settings/`
