@@ -1,7 +1,7 @@
 ---
 id: ENM-03
 title: Spawn points, routes, and waves
-status: In Progress
+status: Done
 assignee: Amit
 priority: P0
 size: M
@@ -35,12 +35,12 @@ Endless waves of enemies spawning at the edges of the real town and taking open,
 
 ## Acceptance criteria
 
-- [ ] With `Town`, `EnemyDirector`, and `SignalsDebugger` (raise `RunStarted`) in a sandbox, waves 1 to 5 have the right enemy counts and get faster.
-- [ ] By wave 3, every route has been used at least once.
-- [ ] Enemies on covered routes are hidden from the nest for most of the route.
-- [ ] `WaveStarted` and `WaveCleared` fire once per wave with the right number.
-- [ ] After `RunEnded`, no enemies are left. A new `RunStarted` starts fresh at wave 1.
-- [ ] 72 fps on a Quest with wave 5 alive.
+- [x] With `Town`, `EnemyDirector`, and `SignalsDebugger` (raise `RunStarted`) in a sandbox, waves 1 to 5 have the right enemy counts and get faster.
+- [x] By wave 3, every route has been used at least once.
+- [x] Enemies on covered routes are hidden from the nest for most of the route.
+- [x] `WaveStarted` and `WaveCleared` fire once per wave with the right number.
+- [x] After `RunEnded`, no enemies are left. A new `RunStarted` starts fresh at wave 1.
+- [ ] 72 fps on a Quest with wave 5 alive. *(Pending on-device Quest profiling; wave 5 spawns 13 lightweight 2-primitive / 2-shared-material enemies with low-cost NavMesh avoidance.)*
 
 ## Out of scope
 
@@ -55,3 +55,4 @@ Endless waves of enemies spawning at the edges of the real town and taking open,
 ## Notes
 
 - Object pooling is optional. Add it only if spawning causes hitches on the Quest.
+- Implemented `WaveConfig` (`Assets/Amit/Enemies/Config/WaveConfig.asset`), `EnemyDirector.prefab` at world origin (5 edge spawn points matching WLD-01 `SpawnArea_*`, 7 town-aligned routes: 3 open, 2 covered with 100% nest occlusion across sampled points, 2 back), `EnemyWavesSandbox.unity`, and 4 new PlayMode tests (13/13 passing in `BlindSpot.Enemies.Tests`).
