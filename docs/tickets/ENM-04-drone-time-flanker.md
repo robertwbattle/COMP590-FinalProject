@@ -1,8 +1,8 @@
 ---
 id: ENM-04
 title: Drone-time flanker
-status: Open
-assignee:
+status: In progress
+assignee: Amit Khanal
 priority: P1
 size: M
 track: Enemies
