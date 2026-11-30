@@ -1,8 +1,8 @@
 ---
 id: AUD-04
 title: Presence prefab, town ambience, and audio mixer
-status: Open
-assignee:
+status: In progress
+assignee: Amit Khanal
 priority: P1
 size: S
 track: Audio
