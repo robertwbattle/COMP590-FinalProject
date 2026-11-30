@@ -1,8 +1,8 @@
 ---
 id: ENM-03
 title: Spawn points, routes, and waves
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P0
 size: M
 track: Enemies
