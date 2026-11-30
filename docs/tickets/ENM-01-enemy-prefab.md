@@ -1,8 +1,8 @@
 ---
 id: ENM-01
 title: "Enemy prefab: hit zones, health, death, tags"
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P0
 size: M
 track: Enemies
