@@ -1,7 +1,7 @@
 ---
 id: ENM-02
 title: Enemy navigation, stair climb, and catching the player
-status: In Progress
+status: Done
 assignee: Amit
 priority: P0
 size: M
@@ -31,12 +31,12 @@ Enemies walk a route to the tower, climb the stairs, and end the run if they rea
 
 ## Acceptance criteria
 
-- [ ] Enemies on all 3 test routes reach the top without getting stuck, 10 times out of 10.
-- [ ] `PlayerCaught` fires once for each enemy that reaches the top.
-- [ ] `IsOnStairs` is true only on the stairs.
-- [ ] Five enemies climbing at the same time all make it up.
-- [ ] Killing an enemy mid-route stops it, and it never raises `PlayerCaught`.
-- [ ] Raising `RunEnded` from `SignalsDebugger` stops every enemy.
+- [x] Enemies on all 3 test routes reach the top without getting stuck, 10 times out of 10.
+- [x] `PlayerCaught` fires once for each enemy that reaches the top.
+- [x] `IsOnStairs` is true only on the stairs.
+- [x] Five enemies climbing at the same time all make it up.
+- [x] Killing an enemy mid-route stops it, and it never raises `PlayerCaught`.
+- [x] Raising `RunEnded` from `SignalsDebugger` stops every enemy.
 
 ## Out of scope
 
@@ -51,3 +51,4 @@ Enemies walk a route to the tower, climb the stairs, and end the run if they rea
 ## Notes
 
 - Climb time is about 8 s at 1.5 m/s on WLD-01's stairs. Keep the stair speed in a field so it can be tuned.
+- Implemented `EnemyNavigator` (NavMeshAgent + waypoint fallback, tunable `walkSpeed` and `stairSpeed`, stair avoidance disable so 5 simultaneous climbers never deadlock), `EnemyRoute`, `NavSandboxSpawner`, `MockTower.prefab` + baked `MockTower_NavMesh.asset`, `EnemyNavigationSandbox.unity`, and 5 new PlayMode tests (9/9 passing in `BlindSpot.Enemies.Tests`, including real WLD-01 `Town.prefab` stair climb verification).
