@@ -1,0 +1,101 @@
+using System.Collections.Generic;
+using Oculus.Interaction;
+using Oculus.Interaction.Input;
+using UnityEngine;
+
+namespace BlindSpot.Weapons
+{
+    /// <summary>
+    /// One place on the rifle a hand can hold (the grip or the fore-end).
+    /// Reads which Interaction SDK interactor is selecting this handle's interactables,
+    /// and exposes that hand's controller and position. It never moves anything itself.
+    /// </summary>
+    public class RifleHandle : MonoBehaviour
+    {
+        [Tooltip("Interaction SDK interactables on this handle (GrabInteractable, HandGrabInteractable).")]
+        [SerializeField] private MonoBehaviour[] _interactables = new MonoBehaviour[0];
+
+        private readonly List<IInteractableView> _views = new List<IInteractableView>();
+        private IInteractorView _holder;
+        private IController _controller;
+        private Transform _holderTransform;
+
+        /// <summary>True while a hand is holding this handle.</summary>
+        public bool IsHeld => _holder != null;
+
+        /// <summary>The controller of the holding hand, or null if none (or a bare tracked hand).</summary>
+        public IController Controller => _controller;
+
+        private void Awake()
+        {
+            CacheViews();
+        }
+
+        private void CacheViews()
+        {
+            _views.Clear();
+            foreach (var mb in _interactables)
+            {
+                if (mb is IInteractableView view)
+                {
+                    _views.Add(view);
+                }
+            }
+        }
+
+        /// <summary>Refreshes who is holding the handle. Called by the rifle once per frame.</summary>
+        public void Refresh()
+        {
+            IInteractorView current = null;
+            foreach (var view in _views)
+            {
+                foreach (var interactor in view.SelectingInteractorViews)
+                {
+                    current = interactor;
+                    break;
+                }
+
+                if (current != null)
+                {
+                    break;
+                }
+            }
+
+            if (!ReferenceEquals(current, _holder))
+            {
+                _holder = current;
+                _holderTransform = (current as Component) != null ? ((Component)current).transform : null;
+                _controller = _holderTransform != null ? _holderTransform.GetComponentInParent<IController>() : null;
+            }
+        }
+
+        /// <summary>World position of the holding hand. Uses the controller pose when there is one.</summary>
+        public bool TryGetHandPosition(out Vector3 position)
+        {
+            if (_controller != null && _controller.TryGetPose(out var pose))
+            {
+                position = pose.position;
+                return true;
+            }
+
+            if (_holderTransform != null)
+            {
+                position = _holderTransform.position;
+                return true;
+            }
+
+            position = transform.position;
+            return false;
+        }
+
+        /// <summary>True while the holding hand's index trigger is pressed.</summary>
+        public bool IsTriggerPressed =>
+            _controller != null && _controller.IsButtonUsageAnyActive(ControllerButtonUsage.TriggerButton);
+
+        public void SetInteractables(MonoBehaviour[] interactables)
+        {
+            _interactables = interactables;
+            CacheViews();
+        }
+    }
+}

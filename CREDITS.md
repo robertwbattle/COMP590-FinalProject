@@ -10,6 +10,8 @@ Assets under `Assets/Amit/Foundation/`, `Assets/Amit/Weapons/`, `Assets/Amit/Dro
 
 | Asset | Author | Source | License | Location in repo |
 |---|---|---|---|---|
+| Ultimate Gun Pack: `SniperRifle_6`, `Bipod` (FBX) | Quaternius | https://opengameart.org/content/low-poly-guns-pack | CC0 | `Assets/Amit/Weapons/ThirdParty/QuaterniusUltimateGunPack/` |
+| The Free Firearm Sound Library: Tikka T3 gunshot `W_29P.wav` (trimmed to 3.5 s, mono 48 kHz) | Ben Jaszczak et al. | https://opengameart.org/content/the-free-firearm-sound-library | CC0 | `Assets/Amit/Weapons/ThirdParty/FreeFirearmSoundLibrary/RifleShot_TikkaT3.wav` |
 
 ## World, Enemies, GameFlow, Shared
 
