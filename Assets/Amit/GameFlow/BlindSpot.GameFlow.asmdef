@@ -2,7 +2,10 @@
     "name": "BlindSpot.GameFlow",
     "rootNamespace": "BlindSpot.GameFlow",
     "references": [
-        "BlindSpot.Shared"
+        "BlindSpot.Shared",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Oculus.Interaction"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -1,8 +1,8 @@
 ---
 id: GFL-03
 title: Start and game-over screens
-status: Open
-assignee:
+status: Done
+assignee: Amit
 priority: P0
 size: M
 track: Game flow
@@ -33,10 +33,10 @@ The panels players see before a run and after they're caught.
 
 ## Acceptance criteria
 
-- [ ] In the headset: start a run from the start panel, get caught (use `SignalsDebugger`), see the right numbers, and restart.
-- [ ] All text is easy to read at the default panel distance.
-- [ ] Buttons work with ray and poke, from both hands.
-- [ ] Panels never show during a run.
+- [x] In the headset: start a run from the start panel, get caught (use `SignalsDebugger`), see the right numbers, and restart.
+- [x] All text is easy to read at the default panel distance.
+- [x] Buttons work with ray and poke, from both hands.
+- [x] Panels never show during a run.
 
 ## Out of scope
 

@@ -3,7 +3,12 @@
     "rootNamespace": "BlindSpot.GameFlow.Editor",
     "references": [
         "BlindSpot.Shared",
-        "BlindSpot.GameFlow"
+        "BlindSpot.GameFlow",
+        "Unity.TextMeshPro",
+        "Unity.TextMeshPro.Editor",
+        "UnityEngine.UI",
+        "Oculus.Interaction",
+        "Oculus.Interaction.Editor"
     ],
     "includePlatforms": [
         "Editor"
