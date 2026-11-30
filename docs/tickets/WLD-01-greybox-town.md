@@ -1,8 +1,8 @@
 ---
 id: WLD-01
 title: Greybox town and clock tower
-status: Open
-assignee:
+status: In progress
+assignee: Amit Khanal
 priority: P0
 size: L
 track: World
