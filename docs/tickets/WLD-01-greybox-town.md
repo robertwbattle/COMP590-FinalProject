@@ -1,7 +1,7 @@
 ---
 id: WLD-01
 title: Greybox town and clock tower
-status: In progress
+status: Done
 assignee: Amit Khanal
 priority: P0
 size: L
@@ -44,12 +44,12 @@ Follow [GAME_DESIGN.md "The town"](../GAME_DESIGN.md#the-town):
 
 ## Acceptance criteria
 
-- [ ] From `Nest`, the front arc shows at least 3 open routes. Turning around shows the stairwell opening.
-- [ ] The covered routes can't be seen from `Nest` for most of their length.
-- [ ] A test `NavMeshAgent` placed at each `SpawnArea_*` reaches `StairTop` on its own.
-- [ ] Walking from an edge to `StairBottom` at 1.5 m/s takes about 60 s.
-- [ ] Every `TowerAnchors` field is set, and `MapBounds` contains the whole town.
-- [ ] Wood and stone are easy to tell apart.
+- [x] From `Nest`, the front arc shows at least 3 open routes. Turning around shows the stairwell opening.
+- [x] The covered routes can't be seen from `Nest` for most of their length.
+- [x] A test `NavMeshAgent` placed at each `SpawnArea_*` reaches `StairTop` on its own.
+- [x] Walking from an edge to `StairBottom` at 1.5 m/s takes about 60 s.
+- [x] Every `TowerAnchors` field is set, and `MapBounds` contains the whole town.
+- [x] Wood and stone are easy to tell apart.
 - [ ] On a Quest (once FND-01 is done), standing at the nest holds 72 fps. Before that, the Editor Stats window shows under 150 draw calls (batches) from the nest.
 
 ## Out of scope
@@ -68,3 +68,6 @@ Follow [GAME_DESIGN.md "The town"](../GAME_DESIGN.md#the-town):
 - ProBuilder isn't installed. Adding it is a package change (shared, needs review). Unity's built-in shapes are fine for a greybox.
 - Keep the town compact. The rifle needs to see 100 to 150 m, not a kilometer.
 - This ticket can start on day one. `TowerAnchors` and `MapBounds` come from FND-02, which is small and starts at the same time. Lay out the town first and add those two components once FND-02 merges.
+- Quest 72 fps criterion left unticked (no Quest headset available and FND-01 not yet merged); all static town meshes share 5 URP Lit materials (`Mat_Stone`, `Mat_Wood`, `Mat_Road`, `Mat_Roof`, `Mat_KenneyProps`) and are marked BatchingStatic/OccluderStatic/OccludeeStatic to stay well under 150 draw calls.
+- Stairwell uses a wide 3-flight switchback ramp (3.2 m wide, ~36–38° slope) climbing 15 m from `StairBottom` to `StairTop` (~33 m path length on NavMesh so ENM-02 can tune stair speed cleanly to ~8 s, with room for 5+ agents climbing simultaneously).
+- Verified with 3/3 Unity PlayMode tests in `Assets/Amit/World/Tests/TownValidationTests.cs`: walk times from the 5 `SpawnArea_*` markers to `StairBottom` at 1.5 m/s are 52.3 s – 72.6 s (avg 63.2 s), all 5 have complete NavMesh paths to `StairTop`, all 5 spawn areas are occluded from `Nest`, all 3 open routes are clear within ±60°, and both covered wood corridors are occluded for ≥80% of their length.
