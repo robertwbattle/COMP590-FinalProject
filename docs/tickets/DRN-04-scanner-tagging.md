@@ -1,8 +1,8 @@
 ---
 id: DRN-04
 title: Short-range scanner and tagging
-status: Open
-assignee:
+status: In progress
+assignee: Amit Khanal
 priority: P0
 size: M
 track: Drone
