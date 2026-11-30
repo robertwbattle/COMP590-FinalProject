@@ -1,8 +1,8 @@
 ---
 id: DRN-03
 title: Drone comfort vignette and turn options
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P1
 size: S
 track: Drone
