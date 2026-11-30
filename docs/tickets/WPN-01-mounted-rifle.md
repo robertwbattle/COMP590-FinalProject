@@ -1,8 +1,8 @@
 ---
 id: WPN-01
 title: "Mounted rifle: two-hand grab, bipod pivot, firing"
-status: Open
-assignee:
+status: In progress
+assignee: Amit Khanal
 priority: P0
 size: M
 track: Weapons
