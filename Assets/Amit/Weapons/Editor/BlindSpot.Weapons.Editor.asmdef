@@ -1,0 +1,20 @@
+{
+    "name": "BlindSpot.Weapons.Editor",
+    "rootNamespace": "BlindSpot.Weapons.Editor",
+    "references": [
+        "BlindSpot.Shared",
+        "BlindSpot.Weapons",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
