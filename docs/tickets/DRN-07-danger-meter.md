@@ -1,8 +1,8 @@
 ---
 id: DRN-07
 title: Drone-time danger meter
-status: Open
-assignee:
+status: Done
+assignee: Amit Khanal
 priority: P1
 size: S
 track: Drone
@@ -32,10 +32,10 @@ See [GAME_DESIGN.md "Drone-time danger"](../GAME_DESIGN.md#drone-time-danger).
 
 ## Acceptance criteria
 
-- [ ] EditMode tests cover filling, draining, clamping, and stage changes, including drone → tower → drone sequences.
-- [ ] In Play Mode, `SignalsDebugger` shows the values changing as you switch modes.
-- [ ] `DangerStageChanged` fires once per stage change, never every frame.
-- [ ] Nothing about the meter is visible in the headset.
+- [x] EditMode tests cover filling, draining, clamping, and stage changes, including drone → tower → drone sequences.
+- [x] In Play Mode, `SignalsDebugger` shows the values changing as you switch modes.
+- [x] `DangerStageChanged` fires once per stage change, never every frame.
+- [ ] Nothing about the meter is visible in the headset. (Verified 0 `Renderer`/`Canvas` components on `DroneDangerMeter.prefab` in PlayMode; headset check pending)
 
 ## Out of scope
 
@@ -48,4 +48,5 @@ See [GAME_DESIGN.md "Drone-time danger"](../GAME_DESIGN.md#drone-time-danger).
 
 ## Notes
 
-- Once this is done, the `SignalsDebugger` auto ramp is no longer needed for the danger meter in the main scene. Make sure the two don't both write the values at the same time.
+- Once this is done, the `SignalsDebugger` auto ramp is no longer needed for the danger meter in the main scene. Make sure the two don't both write the values at the same time. (`DroneDangerMeter` yields automatically whenever an active `SignalsDebugger` has `AutoRampDanger` enabled, and `DangerMeterSandbox.unity` keeps `autoRampDanger = false`.)
+- Headset check pending (Amit): confirm nothing from the danger meter is visible in the headset while switching between tower and drone modes.
