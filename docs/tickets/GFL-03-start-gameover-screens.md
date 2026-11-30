@@ -1,8 +1,8 @@
 ---
 id: GFL-03
 title: Start and game-over screens
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P0
 size: M
 track: Game flow
