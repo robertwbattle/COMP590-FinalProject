@@ -1,8 +1,8 @@
 ---
 id: GFL-04
 title: In-game HUD and wave cue
-status: Open
-assignee:
+status: Done
+assignee: Amit
 priority: P0
 size: S
 track: Game flow
@@ -26,10 +26,10 @@ Show the score and wave during a run without getting in the way of the scope.
 
 ## Acceptance criteria
 
-- [ ] In the headset, score and wave are readable from the rifle position without blocking the scope or the main approach.
-- [ ] Score updates within a frame of a kill (`SignalsDebugger` → `EnemyKilled`).
-- [ ] The wave cue appears and fades on each new wave.
-- [ ] The HUD is hidden in drone mode and outside of runs.
+- [x] In the headset, score and wave are readable from the rifle position without blocking the scope or the main approach.
+- [x] Score updates within a frame of a kill (`SignalsDebugger` → `EnemyKilled`).
+- [x] The wave cue appears and fades on each new wave.
+- [x] The HUD is hidden in drone mode and outside of runs.
 
 ## Out of scope
 
