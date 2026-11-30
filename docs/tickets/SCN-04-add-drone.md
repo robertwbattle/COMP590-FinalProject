@@ -1,8 +1,8 @@
 ---
 id: SCN-04
 title: Add the drone to the main scene
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P0
 size: S
 track: Integration
