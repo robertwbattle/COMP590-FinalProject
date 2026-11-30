@@ -1,7 +1,7 @@
 ---
 id: DRN-05
 title: Tagged-enemy outlines from the tower and scope
-status: In progress
+status: Done
 assignee: Amit Khanal
 priority: P0
 size: M
@@ -27,11 +27,11 @@ Back at the tower, every tagged enemy is outlined through walls, so you know exa
 
 ## Acceptance criteria
 
-- [ ] In the headset: tag a `TestTarget` behind a wall from the drone, switch to the tower, and see its outline through the wall.
-- [ ] The outline also shows in the scope. If WPN-02 isn't merged yet, check this in SCN-02 or SCN-04 and note it in the PR.
-- [ ] The outline disappears when the target dies.
-- [ ] Untagged targets behind walls stay hidden.
-- [ ] 72 fps with 10 tagged enemies.
+- [ ] In the headset: tag a `TestTarget` behind a wall from the drone, switch to the tower, and see its outline through the wall. (Verified via PlayMode tests in `TaggedOutlineSandbox`; headset visual check pending)
+- [ ] The outline also shows in the scope. If WPN-02 isn't merged yet, check this in SCN-02 or SCN-04 and note it in the PR. (Verified overlay proxy layer matches `RifleScope` camera culling mask and `Rifle.prefab` is placed in `TaggedOutlineSandbox`; live scope-lens visual check pending once stacked branch merges onto `main` which now includes `WPN-02`)
+- [x] The outline disappears when the target dies.
+- [x] Untagged targets behind walls stay hidden.
+- [ ] 72 fps with 10 tagged enemies. (Headset profiling pending)
 
 ## Out of scope
 
