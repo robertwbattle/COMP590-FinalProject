@@ -1,0 +1,18 @@
+{
+    "name": "BlindSpot.Shared.Editor",
+    "rootNamespace": "BlindSpot.Shared.Editor",
+    "references": [
+        "BlindSpot.Shared"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
