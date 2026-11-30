@@ -31,8 +31,10 @@ namespace BlindSpot.GameFlow.Editor
 
     public static class BuildGameFlowPrefab
     {
+        private const string ConfigDir = "Assets/Amit/GameFlow/Config";
         private const string PrefabsDir = "Assets/Amit/GameFlow/Prefabs";
         private const string ScenesDir = "Assets/Amit/GameFlow/Scenes";
+        private const string ScoreTablePath = ConfigDir + "/ScoreTable.asset";
         private const string PrefabPath = PrefabsDir + "/GameFlow.prefab";
         private const string SandboxScenePath = ScenesDir + "/GameFlowSandbox.unity";
 
@@ -40,21 +42,51 @@ namespace BlindSpot.GameFlow.Editor
         public static void BuildAll()
         {
             EnsureFolder("Assets/Amit", "GameFlow");
+            EnsureFolder("Assets/Amit/GameFlow", "Config");
             EnsureFolder("Assets/Amit/GameFlow", "Prefabs");
             EnsureFolder("Assets/Amit/GameFlow", "Scenes");
 
-            GameObject prefab = BuildPrefab();
+            ScoreTable scoreTable = CreateOrUpdateScoreTable();
+            GameObject prefab = BuildPrefab(scoreTable);
             BuildSandboxScene(prefab);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[BuildGameFlowPrefab] Built GameFlow.prefab and GameFlowSandbox.unity cleanly.");
+            Debug.Log("[BuildGameFlowPrefab] Built ScoreTable.asset, GameFlow.prefab, and GameFlowSandbox.unity cleanly.");
         }
 
-        private static GameObject BuildPrefab()
+        private static ScoreTable CreateOrUpdateScoreTable()
+        {
+            ScoreTable table = AssetDatabase.LoadAssetAtPath<ScoreTable>(ScoreTablePath);
+            if (table == null)
+            {
+                table = ScriptableObject.CreateInstance<ScoreTable>();
+                AssetDatabase.CreateAsset(table, ScoreTablePath);
+            }
+
+            SerializedObject so = new SerializedObject(table);
+            so.FindProperty("rifleKillPoints").intValue = ScoreTable.DefaultRifleKill;
+            so.FindProperty("rifleHeadshotBonus").intValue = ScoreTable.DefaultRifleHeadshotBonus;
+            so.FindProperty("rifleWallBangBonus").intValue = ScoreTable.DefaultRifleWallBangBonus;
+            so.FindProperty("sidearmKillPoints").intValue = ScoreTable.DefaultSidearmKill;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(table);
+            return table;
+        }
+
+        private static GameObject BuildPrefab(ScoreTable scoreTable)
         {
             GameObject root = new GameObject("GameFlow");
             root.AddComponent<RunFlowController>();
+
+            GameObject scoreKeeperGo = new GameObject("ScoreKeeper");
+            scoreKeeperGo.transform.SetParent(root.transform, false);
+            ScoreKeeper scoreKeeper = scoreKeeperGo.AddComponent<ScoreKeeper>();
+
+            SerializedObject skSo = new SerializedObject(scoreKeeper);
+            skSo.FindProperty("scoreTable").objectReferenceValue = scoreTable;
+            skSo.FindProperty("bestScorePrefsKey").stringValue = ScoreKeeper.DefaultBestScoreKey;
+            skSo.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);

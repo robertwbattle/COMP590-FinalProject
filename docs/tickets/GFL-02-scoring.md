@@ -1,8 +1,8 @@
 ---
 id: GFL-02
 title: Scoring and best score
-status: Open
-assignee:
+status: Done
+assignee: Amit
 priority: P0
 size: S
 track: Game flow
@@ -29,9 +29,9 @@ Turn kills into points, using the scoring table, and remember the best score.
 
 ## Acceptance criteria
 
-- [ ] EditMode tests: rifle body kill = 100, rifle headshot = 150, rifle through a wall = 250, rifle headshot through a wall = 300, sidearm kill = 75, sidearm headshot = 75.
-- [ ] Kills outside Playing don't score.
-- [ ] Score resets on a new run. The best score survives quitting and relaunching on the headset.
+- [x] EditMode tests: rifle body kill = 100, rifle headshot = 150, rifle through a wall = 250, rifle headshot through a wall = 300, sidearm kill = 75, sidearm headshot = 75.
+- [x] Kills outside Playing don't score.
+- [x] Score resets on a new run. The best score survives quitting and relaunching on the headset.
 
 ## Out of scope
 
@@ -41,3 +41,7 @@ Turn kills into points, using the scoring table, and remember the best score.
 
 - The `GameFlow` prefab and `Assets/<YourName>/GameFlow/`.
 - Shared files touched: none.
+
+## Notes
+
+- Implemented `ScoreTable` (`Assets/Amit/GameFlow/Config/ScoreTable.asset`) and `ScoreKeeper` child on `GameFlow.prefab`, with 4 new EditMode tests (9/9 passing in `BlindSpot.GameFlow.EditModeTests`).
