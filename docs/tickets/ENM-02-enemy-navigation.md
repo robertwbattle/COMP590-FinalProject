@@ -1,8 +1,8 @@
 ---
 id: ENM-02
 title: Enemy navigation, stair climb, and catching the player
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P0
 size: M
 track: Enemies
