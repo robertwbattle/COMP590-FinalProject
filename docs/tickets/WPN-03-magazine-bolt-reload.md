@@ -1,8 +1,8 @@
 ---
 id: WPN-03
 title: Rifle magazine, bolt action, and button reload
-status: Open
-assignee:
+status: In progress
+assignee: Amit Khanal
 priority: P0
 size: M
 track: Weapons
