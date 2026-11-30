@@ -1,0 +1,17 @@
+{
+    "name": "BlindSpot.World",
+    "rootNamespace": "BlindSpot.World",
+    "references": [
+        "BlindSpot.Shared",
+        "Unity.AI.Navigation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
