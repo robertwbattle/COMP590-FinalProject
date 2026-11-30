@@ -17,6 +17,10 @@ Assets under `Assets/Amit/World/`, `Assets/Amit/Enemies/`, `Assets/Amit/GameFlow
 
 | Asset | Author | Source | License | Location in repo |
 |---|---|---|---|---|
+| Fantasy Town Kit (selected FBX props & colormap) | Kenney | https://kenney.nl/assets/fantasy-town-kit | CC0 1.0 | `Assets/Amit/World/ThirdParty/Kenney_FantasyTownKit/` |
+| Bricks 097 (1K color & normal) | ambientCG | https://ambientcg.com/view?id=Bricks097 | CC0 1.0 | `Assets/Amit/World/ThirdParty/AmbientCG_Textures/` |
+| Wood Floor 040 (1K color & normal) | ambientCG | https://ambientcg.com/view?id=WoodFloor040 | CC0 1.0 | `Assets/Amit/World/ThirdParty/AmbientCG_Textures/` |
+| Paving Stones 141 (1K color & normal) | ambientCG | https://ambientcg.com/view?id=PavingStones141 | CC0 1.0 | `Assets/Amit/World/ThirdParty/AmbientCG_Textures/` |
 
 ## Other
 
