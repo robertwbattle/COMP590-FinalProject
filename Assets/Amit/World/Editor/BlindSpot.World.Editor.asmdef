@@ -1,0 +1,21 @@
+{
+    "name": "BlindSpot.World.Editor",
+    "rootNamespace": "BlindSpot.World.Editor",
+    "references": [
+        "BlindSpot.Shared",
+        "BlindSpot.World",
+        "Unity.AI.Navigation",
+        "Unity.AI.Navigation.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
