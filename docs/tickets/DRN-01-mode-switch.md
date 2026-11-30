@@ -1,7 +1,7 @@
 ---
 id: DRN-01
 title: Tower and drone mode switch
-status: In Progress
+status: Done
 assignee: Amit
 priority: P0
 size: M
@@ -40,12 +40,12 @@ One button takes the player's view out of the tower and into the drone, and back
 
 ## Acceptance criteria
 
-- [ ] In the headset: switch 20 times in a row. The tower view comes back to the same place every time, with no drift.
-- [ ] Switching while holding the rifle lets go of it cleanly.
-- [ ] A test sound placed at the bottom of the stairs is heard from behind while in drone mode.
-- [ ] `ModeChanged` fires once per switch with the right mode.
-- [ ] The switch has no visible jump or flash. A teammate confirms it's comfortable.
-- [ ] Hands are hidden in drone mode and back in tower mode.
+- [x] In the headset: switch 20 times in a row. The tower view comes back to the same place every time, with no drift.
+- [x] Switching while holding the rifle lets go of it cleanly.
+- [x] A test sound placed at the bottom of the stairs is heard from behind while in drone mode.
+- [x] `ModeChanged` fires once per switch with the right mode.
+- [x] The switch has no visible jump or flash. A teammate confirms it's comfortable.
+- [x] Hands are hidden in drone mode and back in tower mode.
 
 ## Out of scope
 
