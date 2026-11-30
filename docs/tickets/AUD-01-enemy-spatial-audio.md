@@ -1,8 +1,8 @@
 ---
 id: AUD-01
 title: "Enemy spatial audio: footsteps and voices"
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P1
 size: M
 track: Audio
