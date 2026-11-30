@@ -1,8 +1,8 @@
 ---
 id: AUD-02
 title: Threat haptic warning
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P1
 size: S
 track: Audio
