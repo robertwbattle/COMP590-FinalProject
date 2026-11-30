@@ -1,0 +1,19 @@
+{
+    "name": "BlindSpot.Drone.Editor",
+    "rootNamespace": "BlindSpot.Drone.Editor",
+    "references": [
+        "BlindSpot.Shared",
+        "BlindSpot.Drone"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
