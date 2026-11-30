@@ -29,10 +29,11 @@ namespace BlindSpot.Weapons
         [Header("Firing")]
         [SerializeField] private float _damage = 100f;
         [SerializeField] private float _range = 300f;
-        [Tooltip("Seconds between shots. WPN-03 replaces this with the bolt.")]
-        [SerializeField] private float _cooldown = 1f;
         [Tooltip("Layers a shot can hit. Leave Player and Drone out.")]
         [SerializeField] private LayerMask _hitMask = ~0;
+
+        [Tooltip("Magazine, chamber, and bolt. A shot needs a loaded round.")]
+        [SerializeField] private RifleAction _action;
 
         [Header("Effects")]
         [SerializeField] private MuzzleFlash _muzzleFlash;
@@ -41,7 +42,6 @@ namespace BlindSpot.Weapons
 
         private float _yaw;
         private float _pitch;
-        private float _lastShotTime = float.NegativeInfinity;
         private bool _triggerWasPressed;
 
         private int _driveMode;
@@ -63,7 +63,7 @@ namespace BlindSpot.Weapons
         public float Range => _range;
         public LayerMask HitMask => _hitMask;
         public bool IsHeld => (_grip != null && _grip.IsHeld) || (_foreEnd != null && _foreEnd.IsHeld);
-        public bool IsCoolingDown => Time.time < _lastShotTime + _cooldown;
+        public RifleAction Action => _action;
 
         private void Awake()
         {
@@ -190,12 +190,17 @@ namespace BlindSpot.Weapons
         }
 
         /// <summary>
-        /// Fires if the grip hand is holding the rifle and the cooldown is over.
-        /// Returns true if a shot was fired.
+        /// Pulls the trigger: fires if the grip hand is holding the rifle and a round is
+        /// chambered with the bolt closed, otherwise dry-clicks. Returns true if a shot was fired.
         /// </summary>
         public bool TryFire()
         {
-            if (_grip == null || !_grip.IsHeld || IsCoolingDown)
+            if (_grip == null || !_grip.IsHeld)
+            {
+                return false;
+            }
+
+            if (_action != null && !_action.TryUseRound())
             {
                 return false;
             }
@@ -204,10 +209,9 @@ namespace BlindSpot.Weapons
             return true;
         }
 
-        /// <summary>Fires one shot now, ignoring who holds the rifle and the cooldown (tests and tools).</summary>
+        /// <summary>Fires one shot now, ignoring who holds the rifle and the ammo (tests and tools).</summary>
         public ShotResult Fire()
         {
-            _lastShotTime = Time.time;
             var origin = _muzzle.position;
             var direction = _muzzle.forward;
             var result = new ShotResult { Origin = origin, Direction = direction };

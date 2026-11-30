@@ -12,6 +12,8 @@ Assets under `Assets/Amit/Foundation/`, `Assets/Amit/Weapons/`, `Assets/Amit/Dro
 |---|---|---|---|---|
 | Ultimate Gun Pack: `SniperRifle_6`, `Bipod` (FBX) | Quaternius | https://opengameart.org/content/low-poly-guns-pack | CC0 | `Assets/Amit/Weapons/ThirdParty/QuaterniusUltimateGunPack/` |
 | The Free Firearm Sound Library: Tikka T3 gunshot `W_29P.wav` (trimmed to 3.5 s, mono 48 kHz) | Ben Jaszczak et al. | https://opengameart.org/content/the-free-firearm-sound-library | CC0 | `Assets/Amit/Weapons/ThirdParty/FreeFirearmSoundLibrary/RifleShot_TikkaT3.wav` |
+| Equipment Clicks III `equipment_clicks3.wav` (cut into `BoltBack`, `BoltForward`, `DryClick`; mono 48 kHz) | LFA | https://opengameart.org/content/equipment-clicks-iii | CC0 | `Assets/Amit/Weapons/ThirdParty/LFA_EquipmentClicks3/` |
+| Gun Reload Sounds `assaultriflereload1_0.wav` (renamed `RifleReload.wav`, mono 48 kHz) | SpringySpringo | https://opengameart.org/content/gun-reload-sounds | CC0 | `Assets/Amit/Weapons/ThirdParty/SpringySpringo_GunReloadSounds/RifleReload.wav` |
 
 ## World, Enemies, GameFlow, Shared
 

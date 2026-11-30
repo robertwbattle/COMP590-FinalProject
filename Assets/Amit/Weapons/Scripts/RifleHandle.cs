@@ -92,6 +92,10 @@ namespace BlindSpot.Weapons
         public bool IsTriggerPressed =>
             _controller != null && _controller.IsButtonUsageAnyActive(ControllerButtonUsage.TriggerButton);
 
+        /// <summary>True while the holding hand has this button pressed.</summary>
+        public bool IsButtonPressed(ControllerButtonUsage usage) =>
+            _controller != null && _controller.IsButtonUsageAnyActive(usage);
+
         public void SetInteractables(MonoBehaviour[] interactables)
         {
             _interactables = interactables;
