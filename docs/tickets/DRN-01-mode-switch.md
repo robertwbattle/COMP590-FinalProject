@@ -1,8 +1,8 @@
 ---
 id: DRN-01
 title: Tower and drone mode switch
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P0
 size: M
 track: Drone
