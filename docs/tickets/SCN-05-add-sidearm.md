@@ -1,8 +1,8 @@
 ---
 id: SCN-05
 title: Add the sidearm to the main scene
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P1
 size: S
 track: Integration
