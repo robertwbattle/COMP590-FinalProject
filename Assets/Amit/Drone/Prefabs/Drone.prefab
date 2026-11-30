@@ -434,7 +434,7 @@ Transform:
   m_GameObject: {fileID: 4592758385818426479}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.14, z: 0.24}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -541,6 +541,7 @@ GameObject:
   - component: {fileID: 8950957600542649112}
   - component: {fileID: 6423977867696542350}
   - component: {fileID: 8973314530699026214}
+  - component: {fileID: 1663241051265978093}
   m_Layer: 8
   m_Name: Drone
   m_TagString: Untagged
@@ -602,6 +603,27 @@ MonoBehaviour:
   debugTownSpotPosition: {x: 0, y: 18, z: 32}
   debugTownSpotEuler: {x: 0, y: 180, z: 0}
   allowKeyboardYInEditor: 1
+--- !u!114 &1663241051265978093
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5543018242992944211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e6538841d2434c6eaf17c295027b461, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlindSpot.Drone::BlindSpot.Drone.DroneFlightController
+  config: {fileID: 11400000, guid: a1a4d7715558a47209c2315fb86b426f, type: 2}
+  modeController: {fileID: 8973314530699026214}
+  playerRig: {fileID: 0}
+  mapBounds: {fileID: 0}
+  bodyVisuals: {fileID: 4097080629353032370}
+  collisionMaskOverride:
+    serializedVersion: 2
+    m_Bits: 0
+  allowKeyboardInEditor: 1
 --- !u!1 &5625311463090997652
 GameObject:
   m_ObjectHideFlags: 0
