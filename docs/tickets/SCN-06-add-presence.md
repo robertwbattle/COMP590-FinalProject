@@ -1,8 +1,8 @@
 ---
 id: SCN-06
 title: Add presence (audio and haptics) to the main scene
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P1
 size: S
 track: Integration
