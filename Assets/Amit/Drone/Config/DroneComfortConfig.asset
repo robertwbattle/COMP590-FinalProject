@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e226cb07b4ff84fdd941ed5b2768bb33, type: 3}
+  m_Name: DroneComfortConfig
+  m_EditorClassIdentifier: BlindSpot.Drone::BlindSpot.Drone.DroneComfortConfig
+  vignetteStrength: 1
+  turnMode: 0
+  smoothTurnDegreesPerSecond: 90
+  lowMaxIntensity: 0.65
+  highMaxIntensity: 0.92
+  lowMinApertureRadius: 0.44
+  highMinApertureRadius: 0.28
+  openApertureRadius: 1
+  featherWidth: 0.22
+  closeSpeed: 8
+  openSpeed: 4.5
+  turnWeight: 0.85
+  snapTurnImpulseDuration: 0.22

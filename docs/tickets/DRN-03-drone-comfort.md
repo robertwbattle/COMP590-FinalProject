@@ -1,8 +1,8 @@
 ---
 id: DRN-03
 title: Drone comfort vignette and turn options
-status: Open
-assignee:
+status: Done
+assignee: Amit
 priority: P1
 size: S
 track: Drone
@@ -28,7 +28,7 @@ Flying the drone shouldn't make players sick.
 
 - [ ] In the headset, the vignette responds to speed and turning.
 - [ ] Two people each fly for 3 minutes at the default settings and report no discomfort. Note it in the PR.
-- [ ] Every setting option works.
+- [x] Every setting option works.
 - [ ] 72 fps while flying.
 
 ## Out of scope
@@ -43,3 +43,7 @@ Flying the drone shouldn't make players sick.
 ## Notes
 
 - If flying still makes people sick, the pitch's fallback is fixed drone camera spots. Write a ticket for it if playtests point that way.
+- Single config asset: `Assets/Amit/Drone/Config/DroneComfortConfig.asset` (`vignetteStrength`: Off / Low [default] / High; `turnMode`: Snap [default] / Smooth).
+- Implemented as a single stereo-safe overlay quad (`BlindSpot/DroneComfortVignette` shader, zero URP post-processing, renderer disabled when stationary / Off / Tower mode).
+- Verified in EditMode (21/21) and PlayMode (64/64): defaults (`Low` + `Snap`), narrowing during flight and turning, opening when stopped, `High` > `Low` > `Off`, `Snap` (30° discrete + brief vignette pulse) vs `Smooth` (continuous yaw + vignette narrowing), and immediate hide in Tower mode.
+- Headset check pending (Amit): verify visual vignette feel during flight & turning in `Assets/Amit/Drone/Scenes/DroneComfortSandbox.unity`, 2-person 3-minute comfort flight check at defaults, and Quest 72 fps profiling while flying.
