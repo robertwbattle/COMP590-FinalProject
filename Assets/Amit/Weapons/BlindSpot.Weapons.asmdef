@@ -3,6 +3,7 @@
     "rootNamespace": "BlindSpot.Weapons",
     "references": [
         "BlindSpot.Shared",
+        "BlindSpot.Haptics",
         "Oculus.Interaction"
     ],
     "includePlatforms": [],

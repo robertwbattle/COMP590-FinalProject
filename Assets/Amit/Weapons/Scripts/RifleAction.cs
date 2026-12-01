@@ -1,4 +1,5 @@
 using System;
+using BlindSpot.Haptics;
 using Oculus.Interaction.Input;
 using UnityEngine;
 
@@ -40,6 +41,14 @@ namespace BlindSpot.Weapons
         [SerializeField] private AudioClip _reload;
         [SerializeField] private AudioClip _dryClick;
 
+        [Header("Haptics")]
+        [SerializeField] private float _boltTickFrequency = WeaponHaptics.BoltTickFrequency;
+        [SerializeField] private float _boltTickAmplitude = WeaponHaptics.BoltTickAmplitude;
+        [SerializeField] private float _boltTickDuration = WeaponHaptics.BoltTickDuration;
+        [SerializeField] private float _reloadHapticFrequency = WeaponHaptics.ReloadFrequency;
+        [SerializeField] private float _reloadHapticAmplitude = WeaponHaptics.ReloadAmplitude;
+        [SerializeField] private float _reloadHapticDuration = WeaponHaptics.ReloadDuration;
+
         private int _magazine;
         private ChamberState _chamber;
         private float _boltTravel;      // 0 closed, 1 fully back
@@ -52,9 +61,15 @@ namespace BlindSpot.Weapons
         private float _boltGrabProjection;
         private float _boltGrabTravel;
         private bool _reloadButtonWasPressed;
+        private HapticHand? _lastBoltHand;
+        private HapticHand? _lastReloadHand;
 
         public event Action Changed;
+        public event Action BoltOpened;
+        public event Action BoltClosed;
+        public event Action ReloadCompleted;
 
+        public RifleHandle BoltHandle => _boltHandle;
         public int MagazineCount => _magazine;
         public int MagazineCapacity => _magazineCapacity;
         public ChamberState Chamber => _chamber;
@@ -81,6 +96,8 @@ namespace BlindSpot.Weapons
             {
                 _reloading = false;
                 _magazine = _magazineCapacity;
+                PlayReloadCompleteHaptics();
+                ReloadCompleted?.Invoke();
                 Changed?.Invoke();
             }
         }
@@ -108,6 +125,11 @@ namespace BlindSpot.Weapons
             bool held = _boltHandle != null && _boltHandle.IsHeld;
             if (held && _boltHandle.TryGetHandPosition(out var hand))
             {
+                if (WeaponHaptics.TryGetHapticHand(_boltHandle, out HapticHand hapticHand))
+                {
+                    _lastBoltHand = hapticHand;
+                }
+
                 float projection = BoltProjection(hand);
                 if (!_boltHeld)
                 {
@@ -149,6 +171,8 @@ namespace BlindSpot.Weapons
                 }
 
                 Play(_boltBack);
+                PlayBoltTickHaptics();
+                BoltOpened?.Invoke();
                 Changed?.Invoke();
             }
             else if (_boltOpened && _boltTravel <= 0.01f)
@@ -161,6 +185,8 @@ namespace BlindSpot.Weapons
                 }
 
                 Play(_boltForward);
+                PlayBoltTickHaptics();
+                BoltClosed?.Invoke();
                 Changed?.Invoke();
             }
             else if (Mathf.Abs(before - _boltTravel) > 0.0001f)
@@ -219,9 +245,66 @@ namespace BlindSpot.Weapons
             if (_reloading || _magazine >= _magazineCapacity) return false;
             _reloading = true;
             _reloadEndTime = Time.time + _reloadSeconds;
+            if (WeaponHaptics.TryGetHoldingHands(
+                out HapticHand holdingHands,
+                _rifle != null ? _rifle.Grip : null,
+                _rifle != null ? _rifle.ForeEnd : null,
+                _boltHandle))
+            {
+                _lastReloadHand = holdingHands;
+            }
             Play(_reload);
             Changed?.Invoke();
             return true;
+        }
+
+        // ----------------------------------------------------------- Haptics
+
+        private void PlayBoltTickHaptics()
+        {
+            if (WeaponHaptics.TryGetHapticHand(_boltHandle, out HapticHand boltHand))
+            {
+                HapticsArbitrator.TryPlayPulse(
+                    boltHand,
+                    HapticPriority.UtilityTick,
+                    _boltTickFrequency,
+                    _boltTickAmplitude,
+                    _boltTickDuration);
+                return;
+            }
+
+            if (_lastBoltHand.HasValue)
+            {
+                HapticsArbitrator.TryPlayPulse(
+                    _lastBoltHand.Value,
+                    HapticPriority.UtilityTick,
+                    _boltTickFrequency,
+                    _boltTickAmplitude,
+                    _boltTickDuration);
+                return;
+            }
+
+            WeaponHaptics.PlayOnHoldingHands(
+                HapticPriority.UtilityTick,
+                _boltTickFrequency,
+                _boltTickAmplitude,
+                _boltTickDuration,
+                _rifle != null ? _rifle.Grip : null,
+                _rifle != null ? _rifle.ForeEnd : null);
+        }
+
+        private void PlayReloadCompleteHaptics()
+        {
+            WeaponHaptics.PlayOnHoldingHandsOrFallback(
+                HapticPriority.UtilityTick,
+                _reloadHapticFrequency,
+                _reloadHapticAmplitude,
+                _reloadHapticDuration,
+                _lastReloadHand,
+                _rifle != null ? _rifle.Grip : null,
+                _rifle != null ? _rifle.ForeEnd : null,
+                _boltHandle);
+            _lastReloadHand = null;
         }
 
         private void Play(AudioClip clip)

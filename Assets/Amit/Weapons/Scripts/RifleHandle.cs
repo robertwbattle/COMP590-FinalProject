@@ -103,6 +103,19 @@ namespace BlindSpot.Weapons
             return false;
         }
 
+        /// <summary>Returns the handedness of the holding controller, if held by a controller.</summary>
+        public bool TryGetHandedness(out Handedness handedness)
+        {
+            if (_holder != null && _controller != null)
+            {
+                handedness = _controller.Handedness;
+                return true;
+            }
+
+            handedness = Handedness.Right;
+            return false;
+        }
+
         /// <summary>True while the holding hand's index trigger is pressed.</summary>
         public bool IsTriggerPressed =>
             _controller != null && _controller.IsButtonUsageAnyActive(ControllerButtonUsage.TriggerButton);
