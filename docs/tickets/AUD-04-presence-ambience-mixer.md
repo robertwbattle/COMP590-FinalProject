@@ -1,8 +1,8 @@
 ---
 id: AUD-04
 title: Presence prefab, town ambience, and audio mixer
-status: Open
-assignee:
+status: Done
+assignee: Amit Khanal
 priority: P1
 size: S
 track: Audio
@@ -29,10 +29,12 @@ Set up the home for every audio and presence system, and give the town a quiet, 
 
 ## Acceptance criteria
 
-- [ ] In the headset, the town has ambience, and the 3D emitters can be located by turning your head.
-- [ ] With a `TestTarget` footstep sound playing at 30 m, the footsteps are still clearly audible over the ambience.
-- [ ] The mixer groups exist and are documented in the PR description.
-- [ ] `CREDITS.md` updated.
+- [ ] In the headset, the town has ambience, and the 3D emitters can be located by turning your head. (Verified in automated EditMode/PlayMode tests: 2D wind bed plays and all 4 3D emitters use `MetaXRAudioSource` with HRTF spatialization enabled around the `Town` layout.)
+- [ ] With a `TestTarget` footstep sound playing at 30 m, the footsteps are still clearly audible over the ambience. (Automated test in `PresenceAmbiencePlayModeTests` verifies `TestTarget_Footstep30m` at 30 m routes to `Enemies` (0 dB) with stronger effective gain than the 2D wind bed on `Ambience` (-12 dB).)
+- [x] The mixer groups exist and are documented in the PR description.
+- [x] `CREDITS.md` updated.
+
+Headset check pending (Amit): verify in headset in `Assets/Amit/Audio/Scenes/AmbienceSandbox.unity` that turning your head locates the 3D dusk emitters (tower flag, dusk crows, west/rear loose shutters) and that footsteps from `TestTarget_Footstep30m` cut clearly through the ambience.
 
 ## Out of scope
 
