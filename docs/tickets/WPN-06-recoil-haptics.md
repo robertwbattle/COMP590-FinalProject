@@ -1,8 +1,8 @@
 ---
 id: WPN-06
 title: Recoil and weapon haptics
-status: Open
-assignee:
+status: In Progress
+assignee: Amit
 priority: P1
 size: S
 track: Weapons
