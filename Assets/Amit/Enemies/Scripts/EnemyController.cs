@@ -8,6 +8,8 @@ namespace BlindSpot.Enemies
     /// <summary>Core enemy actor implementing IDamageable, ITaggable, and IEnemyInfo.</summary>
     public class EnemyController : MonoBehaviour, IDamageable, ITaggable, IEnemyInfo
     {
+        private static bool? pendingSpawnIsFlanker;
+
         [Header("Health")]
         [SerializeField] private float maxHealth = 100f;
         [SerializeField] private float headshotMultiplier = 2f;
@@ -56,6 +58,17 @@ namespace BlindSpot.Enemies
         public float DeathDuration => deathDuration;
         public IReadOnlyList<Renderer> Renderers => renderers;
 
+        /// <summary>Sets IsFlanker for the very next EnemyController enabled during Instantiate so EnemySpawned sees the final value.</summary>
+        internal static void SetNextSpawnIsFlanker(bool value)
+        {
+            pendingSpawnIsFlanker = value;
+        }
+
+        internal static void ClearNextSpawnIsFlanker()
+        {
+            pendingSpawnIsFlanker = null;
+        }
+
         /// <summary>Allows movement components (ENM-02) to keep IEnemyInfo movement state updated.</summary>
         public void SetNavigationState(Vector3 currentVelocity, bool onStairs)
         {
@@ -93,6 +106,12 @@ namespace BlindSpot.Enemies
 
         private void OnEnable()
         {
+            if (pendingSpawnIsFlanker.HasValue)
+            {
+                isFlanker = pendingSpawnIsFlanker.Value;
+                pendingSpawnIsFlanker = null;
+            }
+
             currentHealth = maxHealth;
             isAlive = true;
             isTagged = false;
