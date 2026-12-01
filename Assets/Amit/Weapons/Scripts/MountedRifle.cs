@@ -1,4 +1,5 @@
 using System;
+using BlindSpot.Haptics;
 using BlindSpot.Shared;
 using UnityEngine;
 
@@ -35,6 +36,17 @@ namespace BlindSpot.Weapons
         [Tooltip("Magazine, chamber, and bolt. A shot needs a loaded round.")]
         [SerializeField] private RifleAction _action;
 
+        [Header("Recoil & Haptics")]
+        [Tooltip("Upward pitch kick (degrees) applied to the rifle pivot and scope on every shot.")]
+        [SerializeField] private float _recoilKickDegrees = 3f;
+        [Tooltip("Seconds to reach peak upward kick after a shot.")]
+        [SerializeField] private float _recoilRiseSeconds = 0.025f;
+        [Tooltip("Total seconds for the visual recoil kick to rise and settle cleanly back to original aim.")]
+        [SerializeField] private float _recoilSettleSeconds = 0.28f;
+        [SerializeField] private float _recoilHapticFrequency = WeaponHaptics.RifleShotFrequency;
+        [SerializeField] private float _recoilHapticAmplitude = WeaponHaptics.RifleShotAmplitude;
+        [SerializeField] private float _recoilHapticDuration = WeaponHaptics.RifleShotDuration;
+
         [Header("Effects")]
         [SerializeField] private MuzzleFlash _muzzleFlash;
         [SerializeField] private AudioSource _shotAudio;
@@ -42,6 +54,11 @@ namespace BlindSpot.Weapons
 
         private float _yaw;
         private float _pitch;
+        private bool _recoilActive;
+        private float _recoilPitch;
+        private float _recoilStartPitch;
+        private float _recoilPeakPitch;
+        private float _recoilElapsed;
         private bool _triggerWasPressed;
 
         private int _driveMode;
@@ -64,6 +81,10 @@ namespace BlindSpot.Weapons
         public LayerMask HitMask => _hitMask;
         public bool IsHeld => (_grip != null && _grip.IsHeld) || (_foreEnd != null && _foreEnd.IsHeld);
         public RifleAction Action => _action;
+        public float RecoilKickDegrees => _recoilKickDegrees;
+        public float RecoilSettleSeconds => _recoilSettleSeconds;
+        public float CurrentRecoilPitch => _recoilPitch;
+        public bool IsRecoiling => _recoilActive || _recoilPitch > 0.001f;
 
         private void Awake()
         {
@@ -76,6 +97,7 @@ namespace BlindSpot.Weapons
             if (_foreEnd != null) _foreEnd.Refresh();
 
             UpdateAim(Time.deltaTime);
+            UpdateRecoil(Time.deltaTime);
             UpdateTrigger();
         }
 
@@ -117,7 +139,7 @@ namespace BlindSpot.Weapons
             ClampAim(ref targetYaw, ref targetPitch);
 
             float t = 1f - Mathf.Exp(-_aimSharpness * dt);
-            SetAim(Mathf.LerpAngle(_yaw, targetYaw, t), Mathf.Lerp(_pitch, targetPitch, t));
+            SetAimInternal(Mathf.LerpAngle(_yaw, targetYaw, t), Mathf.Lerp(_pitch, targetPitch, t));
         }
 
         private int DriveMode()
@@ -149,13 +171,16 @@ namespace BlindSpot.Weapons
         /// <summary>Sets the aim directly (degrees, clamped). Positive pitch is up.</summary>
         public void SetAim(float yaw, float pitch)
         {
+            ClearRecoil();
+            SetAimInternal(yaw, pitch);
+        }
+
+        private void SetAimInternal(float yaw, float pitch)
+        {
             ClampAim(ref yaw, ref pitch);
             _yaw = yaw;
             _pitch = pitch;
-            if (_pivot != null)
-            {
-                _pivot.localRotation = Quaternion.Euler(-_pitch, _yaw, 0f);
-            }
+            ApplyPivotRotation();
         }
 
         public void ClampAim(ref float yaw, ref float pitch)
@@ -174,6 +199,87 @@ namespace BlindSpot.Weapons
             direction.Normalize();
             yaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
             pitch = Mathf.Asin(Mathf.Clamp(direction.y, -1f, 1f)) * Mathf.Rad2Deg;
+        }
+
+        // ------------------------------------------------------------- Recoil
+
+        /// <summary>Clears any active visual recoil kick immediately.</summary>
+        public void ClearRecoil()
+        {
+            _recoilActive = false;
+            _recoilPitch = 0f;
+            _recoilStartPitch = 0f;
+            _recoilPeakPitch = 0f;
+            _recoilElapsed = 0f;
+            ApplyPivotRotation();
+        }
+
+        private void ApplyPivotRotation()
+        {
+            if (_pivot != null)
+            {
+                _pivot.localRotation = Quaternion.Euler(-(_pitch + _recoilPitch), _yaw, 0f);
+            }
+        }
+
+        private void TriggerRecoil()
+        {
+            if (_recoilKickDegrees <= 0f)
+            {
+                return;
+            }
+
+            _recoilStartPitch = _recoilPitch;
+            _recoilPeakPitch = Mathf.Clamp(_recoilPitch + _recoilKickDegrees, 0f, _recoilKickDegrees * 1.5f);
+            _recoilElapsed = 0f;
+            _recoilActive = true;
+        }
+
+        private void UpdateRecoil(float dt)
+        {
+            if (!_recoilActive)
+            {
+                return;
+            }
+
+            _recoilElapsed += dt;
+            float total = Mathf.Max(0.02f, _recoilSettleSeconds);
+            float rise = Mathf.Clamp(_recoilRiseSeconds, 0.005f, total * 0.4f);
+
+            if (_recoilElapsed <= rise)
+            {
+                float r = Mathf.Clamp01(_recoilElapsed / rise);
+                float easeOut = Mathf.Sin(r * Mathf.PI * 0.5f);
+                _recoilPitch = Mathf.Lerp(_recoilStartPitch, _recoilPeakPitch, easeOut);
+            }
+            else if (_recoilElapsed < total)
+            {
+                float u = Mathf.Clamp01((_recoilElapsed - rise) / Mathf.Max(0.01f, total - rise));
+                float remaining = 1f - u;
+                _recoilPitch = _recoilPeakPitch * remaining * remaining;
+            }
+            else
+            {
+                _recoilActive = false;
+                _recoilPitch = 0f;
+                _recoilStartPitch = 0f;
+                _recoilPeakPitch = 0f;
+            }
+
+            ApplyPivotRotation();
+        }
+
+        private void PlayShotHaptics()
+        {
+            RifleHandle boltHandle = _action != null ? _action.BoltHandle : null;
+            WeaponHaptics.PlayOnHoldingHands(
+                HapticPriority.WeaponRecoil,
+                _recoilHapticFrequency,
+                _recoilHapticAmplitude,
+                _recoilHapticDuration,
+                _grip,
+                _foreEnd,
+                boltHandle);
         }
 
         // ------------------------------------------------------------- Firing
@@ -212,8 +318,21 @@ namespace BlindSpot.Weapons
         /// <summary>Fires one shot now, ignoring who holds the rifle and the ammo (tests and tools).</summary>
         public ShotResult Fire()
         {
-            var origin = _muzzle.position;
-            var direction = _muzzle.forward;
+            Vector3 origin;
+            Vector3 direction;
+            if (_pivot != null && _muzzle != null)
+            {
+                Vector3 muzzleLocalToPivot = _pivot.InverseTransformPoint(_muzzle.position);
+                Quaternion restPivotWorldRot = transform.rotation * Quaternion.Euler(-_pitch, _yaw, 0f);
+                origin = _pivot.position + restPivotWorldRot * muzzleLocalToPivot;
+                direction = restPivotWorldRot * Vector3.forward;
+            }
+            else
+            {
+                origin = _muzzle.position;
+                direction = _muzzle.forward;
+            }
+
             var result = new ShotResult { Origin = origin, Direction = direction };
 
             if (Physics.Raycast(origin, direction, out var hit, _range, _hitMask, QueryTriggerInteraction.Ignore))
@@ -247,6 +366,9 @@ namespace BlindSpot.Weapons
 
             if (_muzzleFlash != null) _muzzleFlash.Flash();
             if (_shotAudio != null && _shotAudio.clip != null) _shotAudio.PlayOneShot(_shotAudio.clip);
+
+            TriggerRecoil();
+            PlayShotHaptics();
 
             Fired?.Invoke(result);
             return result;

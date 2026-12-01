@@ -3,6 +3,8 @@
     "rootNamespace": "BlindSpot.Weapons.Tests",
     "references": [
         "BlindSpot.Shared",
+        "BlindSpot.Haptics",
+        "BlindSpot.Audio",
         "BlindSpot.Weapons",
         "Oculus.Interaction",
         "UnityEngine.TestRunner",

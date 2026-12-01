@@ -1,4 +1,5 @@
 using System;
+using BlindSpot.Haptics;
 using BlindSpot.Shared;
 using Oculus.Interaction.Input;
 using UnityEngine;
@@ -41,6 +42,20 @@ namespace BlindSpot.Weapons
         [SerializeField] private int _magazineCapacity = DefaultMagazineCapacity;
         [SerializeField] private float _reloadSeconds = DefaultReloadSeconds;
 
+        [Header("Recoil & Haptics")]
+        [Tooltip("Upward muzzle flip (degrees) applied to RecoilPivot on each shot.")]
+        [SerializeField] private float _recoilKickDegrees = 6f;
+        [Tooltip("Rearward kick (meters) applied to RecoilPivot on each shot.")]
+        [SerializeField] private float _recoilKickBackMeters = 0.012f;
+        [Tooltip("Seconds for the sidearm recoil kick to settle cleanly back to rest.")]
+        [SerializeField] private float _recoilSettleSeconds = 0.18f;
+        [SerializeField] private float _recoilHapticFrequency = WeaponHaptics.SidearmShotFrequency;
+        [SerializeField] private float _recoilHapticAmplitude = WeaponHaptics.SidearmShotAmplitude;
+        [SerializeField] private float _recoilHapticDuration = WeaponHaptics.SidearmShotDuration;
+        [SerializeField] private float _reloadHapticFrequency = WeaponHaptics.ReloadFrequency;
+        [SerializeField] private float _reloadHapticAmplitude = WeaponHaptics.ReloadAmplitude;
+        [SerializeField] private float _reloadHapticDuration = WeaponHaptics.ReloadDuration;
+
         [Header("Effects & Audio")]
         [SerializeField] private MuzzleFlash _muzzleFlash;
         [SerializeField] private ImpactMarkers _impactMarkers;
@@ -58,6 +73,18 @@ namespace BlindSpot.Weapons
         private bool _forceHolsteredInDrone;
         private bool _triggerWasPressed;
         private bool _reloadButtonWasPressed;
+
+        private Vector3 _recoilPivotRestPos;
+        private Quaternion _recoilPivotRestRot = Quaternion.identity;
+        private Vector3 _muzzleRestLocalPos;
+        private Vector3 _muzzleRestLocalForward = Vector3.forward;
+        private bool _hasCachedRestPose;
+        private float _recoilPitch;
+        private float _recoilPeakPitch;
+        private float _recoilKickBack;
+        private float _recoilPeakKickBack;
+        private float _recoilElapsed;
+        private HapticHand? _lastReloadHand;
 
         public event Action<ShotResult> Fired;
         public event Action ReloadStarted;
@@ -80,6 +107,10 @@ namespace BlindSpot.Weapons
         public float ReloadSecondsLeft => _isReloading ? Mathf.Max(0f, _reloadEndTime - Time.time) : 0f;
         public bool IsHeld => !_forceHolsteredInDrone && _gripHandle != null && _gripHandle.IsHeld;
         public bool IsHolstered => !IsHeld;
+        public float RecoilKickDegrees => _recoilKickDegrees;
+        public float RecoilSettleSeconds => _recoilSettleSeconds;
+        public float CurrentRecoilPitch => _recoilPitch;
+        public bool IsRecoiling => _recoilPitch > 0.001f || _recoilKickBack > 0.0001f;
 
         private void Awake()
         {
@@ -88,9 +119,33 @@ namespace BlindSpot.Weapons
                 _holster = GetComponent<SidearmHolster>();
             }
 
+            CacheRestPose();
             _hitMask = BuildSafeHitMask(_hitMask);
             _currentAmmo = Mathf.Max(1, _magazineCapacity);
             SnapToHolster();
+        }
+
+        private void CacheRestPose()
+        {
+            if (_hasCachedRestPose)
+            {
+                return;
+            }
+
+            if (_recoilPivot != null)
+            {
+                _recoilPivotRestPos = _recoilPivot.localPosition;
+                _recoilPivotRestRot = _recoilPivot.localRotation;
+            }
+
+            if (_muzzle != null)
+            {
+                _muzzleRestLocalPos = PistolRoot.InverseTransformPoint(_muzzle.position);
+                Vector3 localFwd = PistolRoot.InverseTransformDirection(_muzzle.forward);
+                _muzzleRestLocalForward = localFwd.sqrMagnitude > 1e-6f ? localFwd.normalized : Vector3.forward;
+            }
+
+            _hasCachedRestPose = true;
         }
 
         private void OnEnable()
@@ -145,6 +200,7 @@ namespace BlindSpot.Weapons
             if (heldNow)
             {
                 FollowHoldingHand();
+                UpdateRecoil(Time.deltaTime);
                 UpdateTriggerInput();
                 UpdateReloadInput();
             }
@@ -207,9 +263,22 @@ namespace BlindSpot.Weapons
         /// <summary>Fires one 30 m hitscan round from the muzzle immediately (also usable by tests/tools).</summary>
         public ShotResult Fire()
         {
-            Transform originTransform = _muzzle != null ? _muzzle : PistolRoot;
-            Vector3 origin = originTransform.position;
-            Vector3 direction = originTransform.forward;
+            CacheRestPose();
+
+            Vector3 origin;
+            Vector3 direction;
+            if (_recoilPivot != null && _muzzle != null)
+            {
+                origin = PistolRoot.TransformPoint(_muzzleRestLocalPos);
+                direction = PistolRoot.TransformDirection(_muzzleRestLocalForward);
+            }
+            else
+            {
+                Transform originTransform = _muzzle != null ? _muzzle : PistolRoot;
+                origin = originTransform.position;
+                direction = originTransform.forward;
+            }
+
             ShotResult result = new ShotResult { Origin = origin, Direction = direction };
 
             int mask = BuildSafeHitMask(_hitMask);
@@ -253,6 +322,9 @@ namespace BlindSpot.Weapons
                 _shotAudio.PlayOneShot(_shotClip, 0.85f);
             }
 
+            TriggerRecoil();
+            PlayShotHaptics();
+
             Fired?.Invoke(result);
             return result;
         }
@@ -267,6 +339,10 @@ namespace BlindSpot.Weapons
 
             _isReloading = true;
             _reloadEndTime = Time.time + Mathf.Max(0.05f, _reloadSeconds);
+            if (WeaponHaptics.TryGetHapticHand(_gripHandle, out HapticHand hand))
+            {
+                _lastReloadHand = hand;
+            }
             PlayAction(_reloadClip, 1.25f);
             ReloadStarted?.Invoke();
             AmmoChanged?.Invoke();
@@ -277,9 +353,96 @@ namespace BlindSpot.Weapons
         {
             _isReloading = false;
             _currentAmmo = _magazineCapacity;
+            PlayReloadCompleteHaptics();
             AmmoChanged?.Invoke();
             ReloadCompleted?.Invoke();
         }
+
+        // --------------------------------------------------- Recoil & Haptics
+
+        private void TriggerRecoil()
+        {
+            if (_recoilPivot == null)
+            {
+                return;
+            }
+
+            _recoilPeakPitch = Mathf.Clamp(_recoilPitch + _recoilKickDegrees, 0f, _recoilKickDegrees * 1.5f);
+            _recoilPeakKickBack = Mathf.Clamp(_recoilKickBack + _recoilKickBackMeters, 0f, _recoilKickBackMeters * 1.5f);
+            _recoilPitch = _recoilPeakPitch;
+            _recoilKickBack = _recoilPeakKickBack;
+            _recoilElapsed = 0f;
+            ApplyRecoilPose();
+        }
+
+        private void UpdateRecoil(float dt)
+        {
+            if (!IsRecoiling)
+            {
+                return;
+            }
+
+            _recoilElapsed += dt;
+            float duration = Mathf.Max(0.01f, _recoilSettleSeconds);
+            float u = Mathf.Clamp01(_recoilElapsed / duration);
+            if (u >= 1f)
+            {
+                ClearRecoil();
+            }
+            else
+            {
+                float remaining = 1f - u;
+                float ease = remaining * remaining;
+                _recoilPitch = _recoilPeakPitch * ease;
+                _recoilKickBack = _recoilPeakKickBack * ease;
+                ApplyRecoilPose();
+            }
+        }
+
+        private void ClearRecoil()
+        {
+            _recoilPitch = 0f;
+            _recoilPeakPitch = 0f;
+            _recoilKickBack = 0f;
+            _recoilPeakKickBack = 0f;
+            _recoilElapsed = 0f;
+            ApplyRecoilPose();
+        }
+
+        private void ApplyRecoilPose()
+        {
+            if (_recoilPivot == null)
+            {
+                return;
+            }
+
+            _recoilPivot.localPosition = _recoilPivotRestPos + Vector3.back * _recoilKickBack;
+            _recoilPivot.localRotation = _recoilPivotRestRot * Quaternion.Euler(-_recoilPitch, 0f, 0f);
+        }
+
+        private void PlayShotHaptics()
+        {
+            WeaponHaptics.PlayOnHoldingHands(
+                HapticPriority.WeaponRecoil,
+                _recoilHapticFrequency,
+                _recoilHapticAmplitude,
+                _recoilHapticDuration,
+                _gripHandle);
+        }
+
+        private void PlayReloadCompleteHaptics()
+        {
+            WeaponHaptics.PlayOnHoldingHandsOrFallback(
+                HapticPriority.UtilityTick,
+                _reloadHapticFrequency,
+                _reloadHapticAmplitude,
+                _reloadHapticDuration,
+                _lastReloadHand,
+                _gripHandle);
+            _lastReloadHand = null;
+        }
+
+        // -------------------------------------------------------------- Input
 
         private void UpdateTriggerInput()
         {
@@ -318,6 +481,7 @@ namespace BlindSpot.Weapons
 
         private void SnapToHolster()
         {
+            ClearRecoil();
             if (_holster == null || _pistolRoot == null)
             {
                 return;
@@ -347,6 +511,7 @@ namespace BlindSpot.Weapons
         private void HandleRunStarted()
         {
             _isReloading = false;
+            _lastReloadHand = null;
             _currentAmmo = _magazineCapacity;
             AmmoChanged?.Invoke();
         }
