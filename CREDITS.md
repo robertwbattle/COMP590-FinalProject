@@ -28,6 +28,18 @@ Assets under `Assets/Amit/World/`, `Assets/Amit/Enemies/`, `Assets/Amit/GameFlow
 | Chakra Petch (Regular & Bold TTF) | Cadson Demak | https://github.com/google/fonts/tree/main/ofl/chakrapetch | SIL OFL 1.1 | `Assets/Amit/GameFlow/UI/Fonts/` |
 | Interface Sounds: `bong_001.ogg` (renamed `wave_cue.ogg`) | Kenney | https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Assets/Amit/GameFlow/UI/Audio/wave_cue.ogg` |
 
+## Jay — World Art (WLD-04)
+
+Assets under `Assets/Jay/World/Art/`. No new third-party downloads are introduced.
+
+| Asset | Author | Source | License | Location in repo |
+|---|---|---|---|---|
+| Chamfered masonry, low pitched roofs, boarded-window facades, clock dials/hands, exposed brick patches, facade rubble, and damaged wagons (procedural Unity meshes) | Project team, authored with Codex | `AbandonedTownAuthoring.cs` in this repository | Original project art; no external asset license | `Assets/Jay/World/Art/Meshes/`, `Prefabs/` |
+| Weathered timber dressing (reuses Wood Floor 040 texture) | ambientCG; mesh/material adaptation by project team | https://ambientcg.com/view?id=WoodFloor040 | CC0 1.0 | `Assets/Jay/World/Materials/ThinWoodPlanks.mat`; texture remains in `Assets/Amit/World/ThirdParty/AmbientCG_Textures/` |
+| Masonry trim and rubble (reuses Bricks 097 texture) | ambientCG; procedural meshes by project team | https://ambientcg.com/view?id=Bricks097 | CC0 1.0 | `Assets/Jay/World/Art/Meshes/`; existing `Assets/Amit/World/Materials/Mat_Stone.mat` |
+
+The existing Kenney Fantasy Town Kit fountain, lanterns, stalls, trees, and tower spire remain in use and are credited in the World section above. WLD-04 adds no duplicate source models or textures.
+
 ## Audio
 
 Assets under `Assets/Amit/Audio/`.
