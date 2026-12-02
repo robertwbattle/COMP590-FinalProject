@@ -335,8 +335,11 @@ namespace BlindSpot.Weapons
 
             var result = new ShotResult { Origin = origin, Direction = direction };
 
-            if (Physics.Raycast(origin, direction, out var hit, _range, _hitMask, QueryTriggerInteraction.Ignore))
+            var trace = RiflePenetration.Trace(gameObject.scene.GetPhysicsScene(), origin, direction,
+                _range, _hitMask, _impactMarkers);
+            if (trace.Hit)
             {
+                var hit = trace.LastHit;
                 result.Hit = true;
                 result.Point = hit.point;
                 result.Normal = hit.normal;
@@ -354,11 +357,11 @@ namespace BlindSpot.Weapons
                             Damage = _damage,
                             Point = hit.point,
                             Direction = direction,
-                            ThroughWall = false,
+                            ThroughWall = trace.PenetratedSurfaces > 0,
                         }, zone.Zone);
                     }
                 }
-                else if (_impactMarkers != null)
+                else if (trace.Stopped && _impactMarkers != null)
                 {
                     _impactMarkers.Place(hit.point, hit.normal, hit.collider.transform);
                 }
