@@ -1,8 +1,8 @@
 ---
 id: WLD-03
 title: Dusk lighting for the main scene
-status: Open
-assignee:
+status: In progress
+assignee: Jay Bhatta
 priority: P1
 size: M
 track: World
@@ -30,7 +30,7 @@ A dusk-lit abandoned town that feels tense and still runs at full frame rate on 
 - [ ] 72 fps at the nest and while flying the drone.
 - [ ] A `TestTarget` or enemy at 150 m in the open is easy to see through the scope.
 - [ ] Lightmaps are tracked by Git LFS where `.gitattributes` says they should be (`git lfs ls-files`).
-- [ ] `git diff --stat` shows only the scene, its lighting data, and files in your folder.
+- [x] `git diff --stat` shows only the scene, its lighting data, and files in your folder. *(WLD-03 changes only, plus this ticket update; pre-existing local changes were preserved.)*
 - [ ] Merged the same day it was claimed (scene lock).
 
 ## Out of scope
@@ -46,3 +46,27 @@ A dusk-lit abandoned town that feels tense and still runs at full frame rate on 
 ## Notes
 
 - Bake again after WLD-04 replaces the art. Write a follow-up ticket for that if needed.
+
+
+### Local implementation — 2026-12-01 (Jay)
+
+- Working branch: `jb/WLD-03-dusk-lighting`. Local edits only: no staging, commits, fetches, pushes, or PRs. The user handles GitHub. Ticket remains **In progress** until the pending checks and team review are complete; this shared scene must stay locked while work is in progress.
+- `Main.unity`: baked warm directional sun at 9 degrees elevation, cool ambient fill, linear fog from 100 to 420 m. Fog blends approximately 15.6% at 150 m. Sun shadows are baked; the sun adds no realtime lighting/shadow pass. No post-processing, shared URP settings, build scene list, or teammate source prefabs were changed.
+- `Assets/Jay/World/`: stereo-compatible gradient sky shader and sky material, compressed non-directional bake settings (4 texels/m, maximum atlas size 1024), and an Editor setup tool. Use **Blind Spot > Jay > World > Configure Main Dusk Lighting** with Main active in Edit Mode. This saves Main, reapplies scene overrides, and rebuilds probe placement; it does not start a bake. Then use **Window > Rendering > Lighting > Generate Lighting** to bake. Coordinate the scene lock before rerunning.
+- Enabled Contribute GI and lightmap receiving on all 163 town renderers as scene overrides; all 163 now have baked lightmap assignments. Added 878 light probes over town surfaces, covered interiors, nest, landings, and each stair flight.
+- Final bake with downloaded models succeeded in 30.710 s: four lightmaps (one 1024x1024, three 256x256), reflection data, and 878 baked probes under `Assets/Scenes/Main/`.
+- Editor tool compilation passed with zero warnings/errors. Sky shader is supported and has no compiler messages. Final Editor Console check had zero current errors and no compilation failure.
+- Reviewed editor camera renders at the nest and drone height. Also rendered a temporary enemy exactly 150 m away with the existing scope's 5.654966-degree field of view, plus its existing tagged silhouette. The 150 m target was outside the current town bounds; this is a limited visual check, not scope interaction or headset acceptance. Temporary cameras/enemies were removed. Main is saved and open; Scene Lighting is enabled for review.
+- Unity automatically saved unrelated materials and URP asset upgrades; those changes were backed up outside the repository and restored. Existing local deletions/settings changes present before WLD-03 were left alone.
+
+### Resolved checkout issue
+
+- The user installed Git LFS 3.8.1 and downloaded the repository's LFS content. A local scan of the FBX, PNG, and EXR files found zero remaining pointer files; Unity reports zero missing town meshes. The original 32 missing model renderers are recovered.
+- The recovered palette-mapped models had no secondary lightmap UVs. The setup tool now generates 11 unwrapped mesh copies under `Assets/Jay/World/Lighting/Meshes/` and assigns them to the 32 corresponding scene renderers. Existing model files, their import settings, and teammate source prefabs are unchanged. These are derived from the Kenney Fantasy Town Kit already credited in `CREDITS.md`; no new external asset source was added.
+- After the final bake, all 163 town renderers have valid meshes, secondary UVs, and lightmap assignments. The final sky shader is supported with no compiler messages. Main is saved and open.
+
+### Pending / blockers
+
+- **LFS tracking:** Git LFS now works, and `git check-attr filter` reports `lfs` for generated lightmaps/reflection EXRs. The generated files remain untracked because the user handles staging/committing. Check `git lfs ls-files` after staging them before checking the LFS acceptance box.
+- **Simulator / headset verification:** Meta XR Simulator was not found by the SDK's default-location/Spotlight detection routes on this Mac, so no simulator Play Mode verification was claimed. No Quest device or 72 fps measurement was verified. Keep dusk appearance, 72 fps at nest/in drone, 150 m scope readability, and live tagged-outline/drone readability checks pending until tested in the appropriate environment.
+- The same-day merge checkbox remains unticked. The user handles the draft claim, teammate review for `Main.unity` and lighting data, and merge.
