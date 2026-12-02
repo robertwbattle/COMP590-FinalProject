@@ -40,6 +40,14 @@ Assets under `Assets/Jay/World/Art/`. No new third-party downloads are introduce
 
 The existing Kenney Fantasy Town Kit fountain, lanterns, stalls, trees, and tower spire remain in use and are credited in the World section above. WLD-04 adds no duplicate source models or textures.
 
+## Jay — Enemy Art (ENM-05)
+
+| Asset | Author | Source | License | Location in repo |
+|---|---|---|---|---|
+| Town Humanoid: faceted mesh, skeleton, vertex colours, Idle/Walk/Death animation clips, and vertex-colour shader | Project team, authored with Codex | Procedurally authored in this repository by `EnemyArtAuthoring.cs` | Original project art; no external asset license | `Assets/Jay/Enemies/Art/` |
+
+Created for this project. No third-party model, animation, texture, or package downloads are used by ENM-05. The walk clip is also used while climbing stairs.
+
 ## Audio
 
 Assets under `Assets/Amit/Audio/`.

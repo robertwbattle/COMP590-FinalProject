@@ -79,7 +79,9 @@ namespace BlindSpot.Enemies.Tests
 
             ITaggable taggable = enemy;
             Assert.IsNotNull(taggable.Renderers);
-            Assert.GreaterOrEqual(taggable.Renderers.Count, 2, "Enemy Renderers must list both body and head renderers.");
+            Assert.GreaterOrEqual(taggable.Renderers.Count, 1, "Enemy Renderers must list the actual visual renderers.");
+            CollectionAssert.AreEquivalent(enemy.GetComponentsInChildren<Renderer>(), taggable.Renderers,
+                "Tagging must include every renderer on the current enemy model.");
             for (int i = 0; i < taggable.Renderers.Count; i++)
             {
                 Assert.IsNotNull(taggable.Renderers[i]);

@@ -19,6 +19,12 @@ namespace BlindSpot.Enemies
         [SerializeField] private float deathSinkDepth = 0.55f;
         [SerializeField] private Transform visualRoot;
 
+        [Header("Animation (optional)")]
+        [SerializeField] private Animator animator;
+        private static readonly int MoveSpeedId = Animator.StringToHash("MoveSpeed");
+        private static readonly int WalkRateId = Animator.StringToHash("WalkRate");
+        private static readonly int DeadId = Animator.StringToHash("Dead");
+
         [Header("Tagging & Visuals")]
         [SerializeField] private Renderer[] renderers;
 
@@ -74,6 +80,12 @@ namespace BlindSpot.Enemies
         {
             velocity = isAlive ? currentVelocity : Vector3.zero;
             isOnStairs = isAlive && onStairs;
+            if (animator != null)
+            {
+                float speed = velocity.magnitude;
+                animator.SetFloat(MoveSpeedId, speed);
+                animator.SetFloat(WalkRateId, Mathf.Clamp(speed / 1.5f, 0.1f, 3f));
+            }
         }
 
         private void Awake()
@@ -126,6 +138,15 @@ namespace BlindSpot.Enemies
                 visualRoot.localRotation = visualStartLocalRot;
             }
 
+            if (animator != null)
+            {
+                animator.Rebind();
+                animator.SetBool(DeadId, false);
+                animator.SetFloat(MoveSpeedId, 0f);
+                animator.SetFloat(WalkRateId, 1f);
+                animator.Update(0f);
+            }
+
             SetCollidersEnabled(true);
 
             if (!isRegistered)
@@ -154,7 +175,8 @@ namespace BlindSpot.Enemies
             float duration = Mathf.Max(0.01f, deathDuration);
             float t = Mathf.Clamp01(deathElapsed / duration);
 
-            if (visualRoot != null)
+            // An animated model owns its fall pose; keep the legacy effect for placeholder actors.
+            if (visualRoot != null && animator == null)
             {
                 // Fall backward over the first 45% of the death window, then sink cleanly.
                 float fallT = Mathf.Clamp01(t / 0.45f);
@@ -214,6 +236,12 @@ namespace BlindSpot.Enemies
             deathElapsed = 0f;
             velocity = Vector3.zero;
             isOnStairs = false;
+
+            if (animator != null)
+            {
+                animator.SetFloat(MoveSpeedId, 0f);
+                animator.SetBool(DeadId, true);
+            }
 
             SetCollidersEnabled(false);
             UnregisterIfNeeded();
