@@ -7,7 +7,7 @@ namespace BlindSpot.Drone
 {
     /// <summary>
     /// Reusable through-wall silhouette/outline renderer (shared by DRN-04 scanner silhouettes
-    /// and DRN-05 tagged-enemy outlines). Creates lightweight proxy MeshRenderers mirroring
+    /// and DRN-05 tagged-enemy outlines). Creates lightweight mesh or skinned-mesh proxy renderers mirroring
     /// each Renderer in ITaggable.Renderers with a ZTest Always overlay material, so it works
     /// automatically on both the main camera and rifle scope camera without editing shared URP assets.
     /// </summary>
@@ -23,8 +23,8 @@ namespace BlindSpot.Drone
         private struct OverlayBinding
         {
             public Renderer Source;
-            public MeshRenderer Overlay;
-            public MeshFilter OverlayFilter;
+            public Renderer Overlay;
+            public Mesh Mesh;
         }
 
         private readonly string _overlayPrefix;
@@ -82,7 +82,7 @@ namespace BlindSpot.Drone
 
                 if (b.Overlay.sharedMaterial != material)
                 {
-                    ApplyMaterialToSubmeshes(b.Overlay, b.OverlayFilter, material);
+                    ApplyMaterialToSubmeshes(b.Overlay, b.Mesh, material);
                 }
 
                 bool shouldEnable = b.Source.enabled && b.Source.gameObject.activeInHierarchy;
@@ -196,8 +196,10 @@ namespace BlindSpot.Drone
                     continue;
                 }
 
+                SkinnedMeshRenderer skinned = src as SkinnedMeshRenderer;
                 MeshFilter srcFilter = src.GetComponent<MeshFilter>();
-                if (srcFilter == null || srcFilter.sharedMesh == null)
+                Mesh mesh = skinned != null ? skinned.sharedMesh : srcFilter != null ? srcFilter.sharedMesh : null;
+                if (mesh == null)
                 {
                     continue;
                 }
@@ -209,10 +211,24 @@ namespace BlindSpot.Drone
                 overlayGo.transform.localRotation = Quaternion.identity;
                 overlayGo.transform.localScale = Vector3.one;
 
-                MeshFilter overlayFilter = overlayGo.AddComponent<MeshFilter>();
-                overlayFilter.sharedMesh = srcFilter.sharedMesh;
-
-                MeshRenderer overlayRenderer = overlayGo.AddComponent<MeshRenderer>();
+                Renderer overlayRenderer;
+                if (skinned != null)
+                {
+                    // Reuse the skeleton so outlines follow animation without a per-frame CPU BakeMesh.
+                    SkinnedMeshRenderer overlay = overlayGo.AddComponent<SkinnedMeshRenderer>();
+                    overlay.sharedMesh = mesh;
+                    overlay.bones = skinned.bones;
+                    overlay.rootBone = skinned.rootBone;
+                    overlay.localBounds = skinned.localBounds;
+                    overlay.quality = skinned.quality;
+                    overlay.updateWhenOffscreen = skinned.updateWhenOffscreen;
+                    overlayRenderer = overlay;
+                }
+                else
+                {
+                    overlayGo.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    overlayRenderer = overlayGo.AddComponent<MeshRenderer>();
+                }
                 overlayRenderer.shadowCastingMode = ShadowCastingMode.Off;
                 overlayRenderer.receiveShadows = false;
                 overlayRenderer.lightProbeUsage = LightProbeUsage.Off;
@@ -223,17 +239,17 @@ namespace BlindSpot.Drone
                 {
                     Source = src,
                     Overlay = overlayRenderer,
-                    OverlayFilter = overlayFilter,
+                    Mesh = mesh,
                 });
             }
 
             return entry;
         }
 
-        private static void ApplyMaterialToSubmeshes(MeshRenderer renderer, MeshFilter filter, Material material)
+        private static void ApplyMaterialToSubmeshes(Renderer renderer, Mesh mesh, Material material)
         {
-            int submeshes = filter != null && filter.sharedMesh != null
-                ? Mathf.Max(1, filter.sharedMesh.subMeshCount)
+            int submeshes = mesh != null
+                ? Mathf.Max(1, mesh.subMeshCount)
                 : 1;
 
             if (submeshes == 1)

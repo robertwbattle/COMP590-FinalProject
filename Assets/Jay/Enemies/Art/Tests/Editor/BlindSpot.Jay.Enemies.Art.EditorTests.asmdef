@@ -1,0 +1,7 @@
+{
+    "name": "BlindSpot.Jay.Enemies.Art.EditorTests",
+    "references": ["BlindSpot.Shared", "BlindSpot.Enemies", "BlindSpot.Drone"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}

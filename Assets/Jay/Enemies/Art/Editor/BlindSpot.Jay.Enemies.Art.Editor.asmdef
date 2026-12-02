@@ -1,0 +1,6 @@
+{
+    "name": "BlindSpot.Jay.Enemies.Art.Editor",
+    "references": ["BlindSpot.Shared", "BlindSpot.Enemies", "Unity.AI.Navigation"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}
