@@ -1,8 +1,8 @@
 ---
 id: DRN-06
 title: Drone feed effects and drone sound
-status: Open
-assignee:
+status: In progress
+assignee: Amit Khanal
 priority: P2
 size: M
 track: Drone
