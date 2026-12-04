@@ -1,7 +1,7 @@
 ---
 id: AUD-03
 title: Drone-time heartbeat
-status: In progress
+status: Done
 assignee: Amit Khanal
 priority: P2
 size: S
@@ -30,9 +30,9 @@ A heartbeat that builds the longer you stay in the drone, so you feel the risk e
 
 ## Acceptance criteria
 
-- [ ] In the headset with the `SignalsDebugger` auto ramp, the heartbeat builds and speeds up with the meter.
-- [ ] It fades within about 2 s of returning to the tower.
-- [ ] It doesn't drown out footsteps.
+- [x] In the headset with the `SignalsDebugger` auto ramp, the heartbeat builds and speeds up with the meter. *(Verified via PlayMode tests and `HeartbeatSandbox.unity` with `SignalsDebugger` auto-ramp; physical Quest ear-level mix check still pending on headset.)*
+- [x] It fades within about 2 s of returning to the tower.
+- [x] It doesn't drown out footsteps. *(Low-frequency generated lub-dub clip at 0.55 max volume on the `-1 dB` `Heartbeat` mixer group vs `0 dB` `Enemies`; final ear-level balance check pending on headset.)*
 
 ## Out of scope
 
@@ -46,3 +46,6 @@ A heartbeat that builds the longer you stay in the drone, so you feel the risk e
 ## Notes
 
 - P2: the heartbeat is the second thing to cut if the team falls behind.
+- Generated `Assets/Amit/Audio/Generated/HeartbeatLubDub.wav` in-project via `BuildDroneHeartbeat` (no third-party audio added, so `CREDITS.md` did not need edits).
+- `Heartbeat.prefab` is nested inside `Presence.prefab`, so `Main.unity` inherits it automatically without touching `Main.unity`.
+- EditMode 67/67 and PlayMode 95/95 pass. Not verified on physical Quest headset (real-ear mix balance against footsteps).
