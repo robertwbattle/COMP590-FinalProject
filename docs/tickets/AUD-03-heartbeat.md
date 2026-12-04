@@ -1,8 +1,8 @@
 ---
 id: AUD-03
 title: Drone-time heartbeat
-status: Open
-assignee:
+status: In progress
+assignee: Amit Khanal
 priority: P2
 size: S
 track: Audio
