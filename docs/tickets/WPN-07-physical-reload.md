@@ -1,8 +1,8 @@
 ---
 id: WPN-07
 title: Physical magazine reload
-status: Open
-assignee:
+status: In progress
+assignee: Amit Khanal
 priority: P2
 size: M
 track: Weapons
