@@ -289,7 +289,7 @@ namespace BlindSpot.Audio
             for (int i = 0; i < active.Count; i++)
             {
                 IEnemyInfo enemy = active[i];
-                if (enemy == null || !enemy.IsAlive || enemy.Transform == null)
+                if (enemy == null || (enemy is UnityEngine.Object o && o == null) || !enemy.IsAlive || enemy.Transform == null)
                 {
                     continue;
                 }
@@ -307,7 +307,7 @@ namespace BlindSpot.Audio
 
         private void TrackEnemy(IEnemyInfo enemy, bool fromActiveList)
         {
-            if (enemy == null || !enemy.IsAlive || enemy.Transform == null)
+            if (enemy == null || (enemy is UnityEngine.Object o && o == null) || !enemy.IsAlive || enemy.Transform == null)
             {
                 return;
             }
@@ -338,7 +338,7 @@ namespace BlindSpot.Audio
             {
                 TrackedEnemy entry = tracked[i];
                 IEnemyInfo enemy = entry.Enemy;
-                bool gone = enemy == null || !enemy.IsAlive || enemy.Transform == null;
+                bool gone = enemy == null || (enemy is UnityEngine.Object o && o == null) || !enemy.IsAlive || enemy.Transform == null;
                 if (!gone && entry.WasRegisteredInActiveList && !IsInActiveEnemies(enemy))
                 {
                     gone = true;
