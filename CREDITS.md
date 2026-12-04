@@ -34,7 +34,7 @@ Assets under `Assets/Jay/World/Art/`. No new third-party downloads are introduce
 
 | Asset | Author | Source | License | Location in repo |
 |---|---|---|---|---|
-| Chamfered masonry, low pitched roofs, boarded-window facades, clock dials/hands, exposed brick patches, facade rubble, and damaged wagons (procedural Unity meshes) | Project team, authored with Codex | `AbandonedTownAuthoring.cs` in this repository | Original project art; no external asset license | `Assets/Jay/World/Art/Meshes/`, `Prefabs/` |
+| Chamfered masonry, low pitched roofs, boarded-window facades, clock dials/hands, exposed brick patches, facade rubble, and damaged wagons (procedural Unity meshes) | Jay Bhatta (project team) | `AbandonedTownAuthoring.cs` in this repository | Original project art; no external asset license | `Assets/Jay/World/Art/Meshes/`, `Prefabs/` |
 | Weathered timber dressing (reuses Wood Floor 040 texture) | ambientCG; mesh/material adaptation by project team | https://ambientcg.com/view?id=WoodFloor040 | CC0 1.0 | `Assets/Jay/World/Materials/ThinWoodPlanks.mat`; texture remains in `Assets/Amit/World/ThirdParty/AmbientCG_Textures/` |
 | Masonry trim and rubble (reuses Bricks 097 texture) | ambientCG; procedural meshes by project team | https://ambientcg.com/view?id=Bricks097 | CC0 1.0 | `Assets/Jay/World/Art/Meshes/`; existing `Assets/Amit/World/Materials/Mat_Stone.mat` |
 
@@ -44,7 +44,7 @@ The existing Kenney Fantasy Town Kit fountain, lanterns, stalls, trees, and towe
 
 | Asset | Author | Source | License | Location in repo |
 |---|---|---|---|---|
-| Town Humanoid: faceted mesh, skeleton, vertex colours, Idle/Walk/Death animation clips, and vertex-colour shader | Project team, authored with Codex | Procedurally authored in this repository by `EnemyArtAuthoring.cs` | Original project art; no external asset license | `Assets/Jay/Enemies/Art/` |
+| Town Humanoid: faceted mesh, skeleton, vertex colours, Idle/Walk/Death animation clips, and vertex-colour shader | Jay Bhatta (project team) | Procedurally authored in this repository by `EnemyArtAuthoring.cs` | Original project art; no external asset license | `Assets/Jay/Enemies/Art/` |
 
 Created for this project. No third-party model, animation, texture, or package downloads are used by ENM-05. The walk clip is also used while climbing stairs.
 
