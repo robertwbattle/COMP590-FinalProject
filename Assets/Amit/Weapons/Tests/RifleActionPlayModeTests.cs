@@ -60,7 +60,7 @@ namespace BlindSpot.Weapons.Tests
         {
             foreach (var rb in Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None))
             {
-                if (rb.name == "SpentCase" || rb.name == "LiveRound")
+                if (rb.name == "SpentCase" || rb.name == "LiveRound" || rb.name == "DroppedMagazine")
                 {
                     Object.Destroy(rb.gameObject);
                 }
@@ -199,6 +199,7 @@ namespace BlindSpot.Weapons.Tests
         [UnityTest]
         public IEnumerator ReloadButton_TakesTwoSeconds_ThenWorkBoltAndFire()
         {
+            _action.ReloadMode = RifleReloadMode.Button;
             yield return HoldGrip();
 
             // Empty all 5 rounds

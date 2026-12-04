@@ -7,16 +7,23 @@ namespace BlindSpot.Weapons
 {
     public enum ChamberState { Empty, Loaded, Spent }
 
+    public enum RifleReloadMode
+    {
+        Physical = 0,
+        Button = 1
+    }
+
     /// <summary>
-    /// The rifle's magazine, chamber, bolt, and button reload.
+    /// The rifle's magazine, chamber, bolt, and reload (physical magazine swap from WPN-07,
+    /// with WPN-03 timed button reload preserved behind the ReloadMode setting).
     /// A shot needs a loaded round and a closed bolt, and leaves a spent case.
     /// Pulling the bolt back ejects whatever is in the chamber. Pushing it forward
-    /// loads the next round from the magazine. A or X on a hand holding the rifle
-    /// refills the magazine after a delay.
+    /// loads the next round from the magazine.
     /// </summary>
     public class RifleAction : MonoBehaviour
     {
-        [Header("Ammo")]
+        [Header("Ammo & Reload Mode")]
+        [SerializeField] private RifleReloadMode _reloadMode = RifleReloadMode.Physical;
         [SerializeField] private int _magazineCapacity = 5;
         [SerializeField] private float _reloadSeconds = 2f;
         [Tooltip("Rounds in the magazine at start (one more starts in the chamber).")]
@@ -50,6 +57,7 @@ namespace BlindSpot.Weapons
         [SerializeField] private float _reloadHapticDuration = WeaponHaptics.ReloadDuration;
 
         private int _magazine;
+        private bool _hasMagazineInserted = true;
         private ChamberState _chamber;
         private float _boltTravel;      // 0 closed, 1 fully back
         private bool _boltOpened;       // reached the back since it was last closed
@@ -68,10 +76,43 @@ namespace BlindSpot.Weapons
         public event Action BoltOpened;
         public event Action BoltClosed;
         public event Action ReloadCompleted;
+        public event Action MagazineDropped;
+        public event Action MagazineInserted;
+        public event Action<RifleReloadMode> ReloadModeChanged;
+
+        public RifleReloadMode ReloadMode
+        {
+            get => _reloadMode;
+            set
+            {
+                if (_reloadMode == value)
+                {
+                    return;
+                }
+
+                _reloadMode = value;
+                if (_reloadMode == RifleReloadMode.Button)
+                {
+                    if (!_hasMagazineInserted)
+                    {
+                        _hasMagazineInserted = true;
+                        _magazine = 0;
+                    }
+                }
+                else
+                {
+                    _reloading = false;
+                }
+
+                ReloadModeChanged?.Invoke(_reloadMode);
+                Changed?.Invoke();
+            }
+        }
 
         public RifleHandle BoltHandle => _boltHandle;
         public int MagazineCount => _magazine;
         public int MagazineCapacity => _magazineCapacity;
+        public bool HasMagazineInserted => _hasMagazineInserted;
         public ChamberState Chamber => _chamber;
         public float BoltTravel => _boltTravel;
         public bool IsBoltClosed => _boltTravel <= 0.01f;
@@ -81,6 +122,7 @@ namespace BlindSpot.Weapons
 
         private void Awake()
         {
+            _hasMagazineInserted = true;
             _magazine = Mathf.Clamp(_startMagazine, 0, _magazineCapacity);
             _chamber = _startChamber;
             if (_boltSlide != null) _boltSlideRest = _boltSlide.localPosition;
@@ -95,6 +137,7 @@ namespace BlindSpot.Weapons
             if (_reloading && Time.time >= _reloadEndTime)
             {
                 _reloading = false;
+                _hasMagazineInserted = true;
                 _magazine = _magazineCapacity;
                 PlayReloadCompleteHaptics();
                 ReloadCompleted?.Invoke();
@@ -178,7 +221,7 @@ namespace BlindSpot.Weapons
             else if (_boltOpened && _boltTravel <= 0.01f)
             {
                 _boltOpened = false;
-                if (_chamber == ChamberState.Empty && _magazine > 0)
+                if (_chamber == ChamberState.Empty && _hasMagazineInserted && _magazine > 0)
                 {
                     _magazine--;
                     _chamber = ChamberState.Loaded;
@@ -227,7 +270,14 @@ namespace BlindSpot.Weapons
                            || IsReloadButtonPressed(_boltHandle);
             if (pressed && !_reloadButtonWasPressed)
             {
-                StartReload();
+                if (_reloadMode == RifleReloadMode.Physical)
+                {
+                    TryDropMagazine();
+                }
+                else
+                {
+                    StartReload();
+                }
             }
 
             _reloadButtonWasPressed = pressed;
@@ -239,10 +289,70 @@ namespace BlindSpot.Weapons
             return handle != null && handle.IsHeld && handle.IsButtonPressed(ControllerButtonUsage.PrimaryButton);
         }
 
-        /// <summary>Starts a reload unless one is running or the magazine is full.</summary>
+        /// <summary>Drops the currently seated magazine (WPN-07 physical reload).</summary>
+        public bool TryDropMagazine()
+        {
+            if (!_hasMagazineInserted)
+            {
+                return false;
+            }
+
+            _hasMagazineInserted = false;
+            _magazine = 0;
+            _reloading = false;
+
+            Play(_boltBack != null ? _boltBack : _dryClick);
+            WeaponHaptics.PlayOnHoldingHands(
+                HapticPriority.UtilityTick,
+                _boltTickFrequency,
+                _boltTickAmplitude,
+                _boltTickDuration,
+                _rifle != null ? _rifle.Grip : null,
+                _rifle != null ? _rifle.ForeEnd : null,
+                _boltHandle);
+
+            MagazineDropped?.Invoke();
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Seats a fresh magazine into the empty magazine well (WPN-07 physical reload).</summary>
+        public bool TryInsertMagazine(int rounds = -1, HapticHand? insertingHand = null)
+        {
+            if (_hasMagazineInserted)
+            {
+                return false;
+            }
+
+            _hasMagazineInserted = true;
+            _magazine = rounds < 0 ? _magazineCapacity : Mathf.Clamp(rounds, 0, _magazineCapacity);
+            _reloading = false;
+
+            if (insertingHand.HasValue)
+            {
+                _lastReloadHand = insertingHand.Value;
+            }
+            else if (WeaponHaptics.TryGetHoldingHands(
+                out HapticHand holdingHands,
+                _rifle != null ? _rifle.Grip : null,
+                _rifle != null ? _rifle.ForeEnd : null,
+                _boltHandle))
+            {
+                _lastReloadHand = holdingHands;
+            }
+
+            Play(_reload != null ? _reload : _boltForward);
+            PlayReloadCompleteHaptics();
+            MagazineInserted?.Invoke();
+            ReloadCompleted?.Invoke();
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Starts a timed WPN-03 button reload unless one is running or the magazine is full.</summary>
         public bool StartReload()
         {
-            if (_reloading || _magazine >= _magazineCapacity) return false;
+            if (_reloading || (_hasMagazineInserted && _magazine >= _magazineCapacity)) return false;
             _reloading = true;
             _reloadEndTime = Time.time + _reloadSeconds;
             if (WeaponHaptics.TryGetHoldingHands(

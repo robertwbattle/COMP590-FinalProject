@@ -4,7 +4,7 @@ namespace BlindSpot.Weapons
 {
     /// <summary>
     /// Small ammo counter by the scope: rounds in the magazine, what's in the chamber,
-    /// and reload or open-bolt state.
+    /// and reload, magazine, or open-bolt state.
     /// </summary>
     public class AmmoDisplay : MonoBehaviour
     {
@@ -13,7 +13,30 @@ namespace BlindSpot.Weapons
 
         private string _last;
 
+        private void OnEnable()
+        {
+            if (_action != null)
+            {
+                _action.Changed += Refresh;
+            }
+
+            Refresh();
+        }
+
+        private void OnDisable()
+        {
+            if (_action != null)
+            {
+                _action.Changed -= Refresh;
+            }
+        }
+
         private void LateUpdate()
+        {
+            Refresh();
+        }
+
+        public void Refresh()
         {
             if (_action == null || _text == null) return;
             var value = Format(_action);
@@ -36,8 +59,13 @@ namespace BlindSpot.Weapons
 
             string status;
             if (action.IsReloading) status = $"RELOAD {action.ReloadSecondsLeft:0.0}";
+            else if (!action.HasMagazineInserted) status = "INSERT MAG";
             else if (!action.IsBoltClosed) status = "BOLT OPEN";
-            else if (action.Chamber != ChamberState.Loaded) status = action.MagazineCount > 0 ? "WORK BOLT" : "RELOAD";
+            else if (action.Chamber != ChamberState.Loaded)
+            {
+                if (action.MagazineCount > 0) status = "WORK BOLT";
+                else status = action.ReloadMode == RifleReloadMode.Physical ? "DROP MAG" : "RELOAD";
+            }
             else status = string.Empty;
 
             return $"{action.MagazineCount}{chamber}\n{status}";
