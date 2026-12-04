@@ -303,5 +303,45 @@ namespace BlindSpot.Audio.Tests
             Assert.IsTrue(manager.TryGetEmitterForEnemy(stairWalker, out _),
                 "Stair walker must remain tracked and audible in Drone mode.");
         }
+
+        [UnityTest]
+        public IEnumerator DestroyedLiveEnemy_UnbindsVoiceWithoutThrowing_AndAllowsNewEnemyToBind()
+        {
+            EnemyAudioManager manager = SpawnPresenceAndListener(out Transform listener);
+            yield return null;
+
+            GameObject firstGo = new GameObject("DestroyedLiveEnemy");
+            firstGo.transform.position = listener.position + new Vector3(0f, 0f, 12f);
+            spawned.Add(firstGo);
+            TestTarget firstEnemy = firstGo.AddComponent<TestTarget>();
+
+            manager.StepAudio(0.05f);
+
+            Assert.IsTrue(firstEnemy.IsAlive, "TestTarget should be alive before Destroy.");
+            Assert.AreEqual(1, manager.ActiveVoiceCount);
+            Assert.IsTrue(manager.TryGetEmitterForEnemy(firstEnemy, out EnemyAudioEmitter firstEmitter));
+            Assert.IsTrue(firstEmitter.IsBound);
+
+            // Destroy the GameObject while the enemy is still alive (outside normal despawn)
+            Object.Destroy(firstGo);
+            yield return null;
+
+            Assert.DoesNotThrow(() => manager.StepAudio(0.05f));
+            Assert.AreEqual(0, manager.ActiveVoiceCount, "Voice must unbind after live enemy is destroyed.");
+            Assert.AreEqual(0, manager.TrackedEnemyCount, "Destroyed enemy must be pruned from tracked list.");
+            Assert.IsFalse(firstEmitter.IsBound, "Emitter must report unbound after enemy destruction.");
+            Assert.IsFalse(firstEmitter.gameObject.activeSelf, "Unbound emitter should be deactivated.");
+
+            // Verify audio continues working for a newly spawned enemy
+            GameObject secondGo = new GameObject("RecoveredLiveEnemy");
+            secondGo.transform.position = listener.position + new Vector3(0f, 0f, 10f);
+            spawned.Add(secondGo);
+            TestTarget secondEnemy = secondGo.AddComponent<TestTarget>();
+
+            Assert.DoesNotThrow(() => manager.StepAudio(0.05f));
+            Assert.AreEqual(1, manager.ActiveVoiceCount, "New enemy must still receive a pooled voice.");
+            Assert.IsTrue(manager.TryGetEmitterForEnemy(secondEnemy, out EnemyAudioEmitter secondEmitter));
+            Assert.IsTrue(secondEmitter.IsBound);
+        }
     }
 }
