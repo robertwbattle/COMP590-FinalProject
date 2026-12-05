@@ -1,0 +1,21 @@
+{
+    "name": "BlindSpot.Tutorial.Editor",
+    "rootNamespace": "BlindSpot.Tutorial.Editor",
+    "references": [
+        "BlindSpot.Shared",
+        "BlindSpot.Tutorial",
+        "BlindSpot.Weapons",
+        "BlindSpot.Drone"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
