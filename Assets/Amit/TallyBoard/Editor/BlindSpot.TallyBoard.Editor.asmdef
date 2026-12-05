@@ -1,0 +1,19 @@
+{
+    "name": "BlindSpot.TallyBoard.Editor",
+    "rootNamespace": "BlindSpot.TallyBoard.Editor",
+    "references": [
+        "BlindSpot.Shared",
+        "BlindSpot.TallyBoard"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

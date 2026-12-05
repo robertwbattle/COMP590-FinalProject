@@ -1,0 +1,23 @@
+{
+    "name": "BlindSpot.TallyBoard.PlayModeTests",
+    "rootNamespace": "BlindSpot.TallyBoard.Tests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "BlindSpot.Shared",
+        "BlindSpot.TallyBoard"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
