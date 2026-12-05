@@ -259,6 +259,7 @@ GameObject:
   - component: {fileID: 8473325245259388458}
   - component: {fileID: 1901734321747198973}
   - component: {fileID: 1854151398832973786}
+  - component: {fileID: 7345882026723277432}
   m_Layer: 6
   m_Name: Rifle
   m_TagString: Untagged
@@ -358,6 +359,7 @@ MonoBehaviour:
   _boltStroke: 0.09
   _ejectionPort: {fileID: 7786867974423734964}
   _casingPrefab: {fileID: 1841656218648137552, guid: 4f1eb9de3ddf942d3b8a808f138961f9, type: 3}
+  _casingPool: {fileID: 7345882026723277432}
   _audio: {fileID: 4113718638001285780}
   _boltBack: {fileID: 8300000, guid: 076b0fd272fcc4373b7e1ddcbbedd1b9, type: 3}
   _boltForward: {fileID: 8300000, guid: b034d8ed552a94a62b17995f2f7055c9, type: 3}
@@ -392,6 +394,35 @@ MonoBehaviour:
   _droppedMagazinePrefab: {fileID: 19945323177218090, guid: 7709e69b412bc473f9e36fa18b477b11, type: 3}
   _insertSnapRadius: 0.14
   _droppedMagazineLifetimeSeconds: 5
+--- !u!114 &7345882026723277432
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 976065138945056427}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac0dbb2fa9bed40d9a899f148613dd7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlindSpot.Weapons::BlindSpot.Weapons.ShellCasingPool
+  casingPrefab: {fileID: 2089891955245603622, guid: 4f1eb9de3ddf942d3b8a808f138961f9, type: 3}
+  maxFloorCasings: 20
+  ejectRightSpeedMin: 1.35
+  ejectRightSpeedMax: 1.85
+  ejectUpSpeedMin: 0.95
+  ejectUpSpeedMax: 1.35
+  ejectBackSpeedMin: 0.15
+  ejectBackSpeedMax: 0.45
+  spinSpeedMin: 12
+  spinSpeedMax: 22
+  weaponsMixerGroup: {fileID: -2001699743667567733, guid: d8b349ffaa29c444d8e174a5e6341f4d, type: 2}
+  clinkClip: {fileID: 8300000, guid: 4205ca3820e344737b07bae8406a641d, type: 3}
+  clinkVoiceCount: 3
+  minClinkPitch: 0.88
+  maxClinkPitch: 1.18
+  minClinkVolume: 0.28
+  maxClinkVolume: 0.72
 --- !u!1 &1161409972919407236
 GameObject:
   m_ObjectHideFlags: 0

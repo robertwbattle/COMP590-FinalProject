@@ -40,6 +40,7 @@ namespace BlindSpot.Weapons
         [Tooltip("Where cases come out.")]
         [SerializeField] private Transform _ejectionPort;
         [SerializeField] private Rigidbody _casingPrefab;
+        [SerializeField] private ShellCasingPool _casingPool;
 
         [Header("Sounds")]
         [SerializeField] private AudioSource _audio;
@@ -110,6 +111,7 @@ namespace BlindSpot.Weapons
         }
 
         public RifleHandle BoltHandle => _boltHandle;
+        public ShellCasingPool CasingPool => _casingPool;
         public int MagazineCount => _magazine;
         public int MagazineCapacity => _magazineCapacity;
         public bool HasMagazineInserted => _hasMagazineInserted;
@@ -253,7 +255,16 @@ namespace BlindSpot.Weapons
 
         private void Eject(ChamberState what)
         {
-            if (_casingPrefab == null || _ejectionPort == null) return;
+            if (_ejectionPort == null) return;
+
+            ShellCasingPool pool = _casingPool != null ? _casingPool : GetComponent<ShellCasingPool>();
+            if (pool != null)
+            {
+                pool.Eject(_ejectionPort, what);
+                return;
+            }
+
+            if (_casingPrefab == null) return;
             var casing = Instantiate(_casingPrefab, _ejectionPort.position, _ejectionPort.rotation);
             casing.name = what == ChamberState.Spent ? "SpentCase" : "LiveRound";
             casing.linearVelocity = _ejectionPort.right * 1.6f + _ejectionPort.up * 1.2f;
