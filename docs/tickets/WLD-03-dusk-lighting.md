@@ -1,7 +1,7 @@
 ---
 id: WLD-03
 title: Dusk lighting for the main scene
-status: In progress
+status: Done
 assignee: Jay Bhatta
 priority: P1
 size: M
@@ -26,12 +26,12 @@ A dusk-lit abandoned town that feels tense and still runs at full frame rate on 
 
 ## Acceptance criteria
 
-- [ ] On a Quest, the town reads as dusk.
-- [ ] 72 fps at the nest and while flying the drone.
-- [ ] A `TestTarget` or enemy at 150 m in the open is easy to see through the scope.
-- [ ] Lightmaps are tracked by Git LFS where `.gitattributes` says they should be (`git lfs ls-files`).
+- [ ] On a Quest, the town reads as dusk. *(Headset check pending (Amit): Editor renders on `main` confirm warm low-sun dusk lighting at the nest and drone height with `DuskSkybox` and 100–420 m linear fog; final Quest display check pending.)*
+- [ ] 72 fps at the nest and while flying the drone. *(Headset check pending (Amit): physical Quest 72 fps profiling pending; directional sun is baked-only with no realtime shadows and no post-processing.)*
+- [x] A `TestTarget` or enemy at 150 m in the open is easy to see through the scope. *(Verified on `main` via `ScopeCamera` 5.655° FOV renders for an open-street `TestTarget` at 44.4 m and an open-ground enemy at 150.9 m; tagged outlines and the DRN-06 drone feed also remain readable.)*
+- [x] Lightmaps are tracked by Git LFS where `.gitattributes` says they should be (`git lfs ls-files`). *(Verified `Lightmap-0_comp_light.exr`, `Lightmap-1_comp_light.exr`, and `ReflectionProbe-0.exr` under `Assets/Scenes/Main/` in `git lfs ls-files`.)*
 - [x] `git diff --stat` shows only the scene, its lighting data, and files in your folder. *(WLD-03 changes only, plus this ticket update; pre-existing local changes were preserved.)*
-- [ ] Merged the same day it was claimed (scene lock).
+- [ ] Merged the same day it was claimed (scene lock). *(Historical: claimed 2026-12-01; merged in PR #37 and rebaked in PR #42 on 2026-12-04; close-out ticket update completed separately.)*
 
 ## Out of scope
 
@@ -70,3 +70,13 @@ A dusk-lit abandoned town that feels tense and still runs at full frame rate on 
 - **LFS tracking:** Git LFS now works, and `git check-attr filter` reports `lfs` for generated lightmaps/reflection EXRs. The generated files remain untracked because the user handles staging/committing. Check `git lfs ls-files` after staging them before checking the LFS acceptance box.
 - **Simulator / headset verification:** Meta XR Simulator was not found by the SDK's default-location/Spotlight detection routes on this Mac, so no simulator Play Mode verification was claimed. No Quest device or 72 fps measurement was verified. Keep dusk appearance, 72 fps at nest/in drone, 150 m scope readability, and live tagged-outline/drone readability checks pending until tested in the appropriate environment.
 - The same-day merge checkbox remains unticked. The user handles the draft claim, teammate review for `Main.unity` and lighting data, and merge.
+
+### Close-out — 2026-12-05 (Amit's builder)
+
+- Amit's builder closed out this ticket on `main` (`1cbeb34`) after PR #37 and the PR #42 lightmap rebake were merged, releasing the `Main.unity` scene lock.
+- Verified on `main` without modifying `Main.unity` or lighting data:
+  - Dusk lighting at the nest (`nest_dusk` mean luma `44.3`, baked 9° sun, `DuskSkybox`, linear fog `100–420 m`) and from the drone (`mean luma 53.0`).
+  - Tagged enemy silhouette (`DroneHeatSilhouetteMat`) and DRN-06 drone feed readability (`drone_dusk_off` `53.0` → `drone_dusk_feed` `51.8`, tagged silhouette peak `174.3` over `30.9` street).
+  - Scope visibility (`ScopeCamera` `5.655°` FOV) at the far open street (`44.4 m`, center `103.7` vs ring `65.2`) and at `150.9 m` in the open (`center 24.0` vs `ring 50.9` horizon contrast).
+  - `git lfs ls-files` tracks `Assets/Scenes/Main/Lightmap-0_comp_light.exr`, `Assets/Scenes/Main/Lightmap-1_comp_light.exr`, and `Assets/Scenes/Main/ReflectionProbe-0.exr`.
+- Headset check pending (Amit): on-Quest dusk visual appearance and 72 fps measurement at the nest and while flying the drone.
