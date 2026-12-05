@@ -6,12 +6,15 @@ namespace BlindSpot.GameFlow
     /// <summary>Owns GameSignals.RunState transitions: Ready -> Playing -> GameOver -> Playing.</summary>
     public class RunFlowController : MonoBehaviour
     {
+        [SerializeField] private CaughtSequenceController caughtSequence;
+
         private RunState currentState = RunState.Ready;
         private RunResult lastRunResult;
         private bool isBound;
 
         public RunState CurrentState => currentState;
         public RunResult LastRunResult => lastRunResult;
+        public CaughtSequenceController CaughtSequence => caughtSequence;
 
         private void Awake()
         {
@@ -94,6 +97,18 @@ namespace BlindSpot.GameFlow
             };
 
             lastRunResult = result;
+
+            if (Application.isPlaying)
+            {
+                CaughtSequenceController sequence = caughtSequence != null
+                    ? caughtSequence
+                    : GetComponentInChildren<CaughtSequenceController>(true);
+                if (sequence != null && sequence.isActiveAndEnabled)
+                {
+                    sequence.BeginCaughtSequence(enemy);
+                }
+            }
+
             GameSignals.RaiseRunEnded(result);
         }
     }

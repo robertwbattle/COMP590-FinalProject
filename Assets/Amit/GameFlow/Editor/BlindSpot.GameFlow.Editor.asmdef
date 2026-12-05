@@ -4,6 +4,8 @@
     "references": [
         "BlindSpot.Shared",
         "BlindSpot.GameFlow",
+        "BlindSpot.Haptics",
+        "Meta.XR.Audio",
         "Unity.TextMeshPro",
         "Unity.TextMeshPro.Editor",
         "UnityEngine.UI",

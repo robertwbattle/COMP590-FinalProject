@@ -3,6 +3,8 @@
     "rootNamespace": "BlindSpot.GameFlow",
     "references": [
         "BlindSpot.Shared",
+        "BlindSpot.Haptics",
+        "Meta.XR.Audio",
         "Unity.TextMeshPro",
         "UnityEngine.UI",
         "Oculus.Interaction"

@@ -28,6 +28,7 @@ namespace BlindSpot.GameFlow
         [SerializeField] private Button restartButton;
 
         private bool isBound;
+        private bool suppressGameOverPanel;
         private ScoreKeeper boundScoreKeeper;
 
         public GameObject CanvasRoot => canvasRoot;
@@ -39,6 +40,7 @@ namespace BlindSpot.GameFlow
         public TMP_Text WaveReachedText => waveReachedText;
         public TMP_Text BestScoreText => bestScoreText;
         public GameObject NewBestHighlight => newBestHighlight;
+        public bool IsGameOverPanelSuppressed => suppressGameOverPanel;
 
         private void Awake()
         {
@@ -116,9 +118,22 @@ namespace BlindSpot.GameFlow
             }
         }
 
+        /// <summary>Temporarily suppresses the game-over panel (used while the caught sequence plays before revealing Game Over).</summary>
+        public void SetGameOverPanelSuppressed(bool suppressed)
+        {
+            if (suppressGameOverPanel == suppressed)
+            {
+                return;
+            }
+
+            suppressGameOverPanel = suppressed;
+            RefreshVisibility(runFlow != null ? runFlow.CurrentState : GameSignals.RunState);
+        }
+
         public void RefreshVisibility(RunState state)
         {
-            bool showAny = state == RunState.Ready || state == RunState.GameOver;
+            bool showGameOver = state == RunState.GameOver && !suppressGameOverPanel;
+            bool showAny = state == RunState.Ready || showGameOver;
 
             if (canvasRoot != null)
             {
@@ -132,7 +147,7 @@ namespace BlindSpot.GameFlow
 
             if (gameOverPanelRoot != null)
             {
-                gameOverPanelRoot.SetActive(state == RunState.GameOver);
+                gameOverPanelRoot.SetActive(showGameOver);
             }
         }
 
@@ -147,6 +162,7 @@ namespace BlindSpot.GameFlow
 
         private void HandleRunStarted()
         {
+            suppressGameOverPanel = false;
             RefreshVisibility(RunState.Playing);
         }
 
