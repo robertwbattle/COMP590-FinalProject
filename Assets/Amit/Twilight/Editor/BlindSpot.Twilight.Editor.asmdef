@@ -1,0 +1,21 @@
+{
+    "name": "BlindSpot.Twilight.Editor",
+    "rootNamespace": "BlindSpot.Twilight.Editor",
+    "references": [
+        "BlindSpot.Shared",
+        "BlindSpot.Twilight",
+        "BlindSpot.Drone",
+        "BlindSpot.Enemies"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
