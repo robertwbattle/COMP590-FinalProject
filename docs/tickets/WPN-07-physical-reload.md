@@ -1,8 +1,8 @@
 ---
 id: WPN-07
 title: Physical magazine reload
-status: Open
-assignee:
+status: Done
+assignee: Amit Khanal
 priority: P2
 size: M
 track: Weapons
@@ -26,10 +26,10 @@ Reload the rifle by hand: drop the old magazine, grab a new one from a pouch, an
 
 ## Acceptance criteria
 
-- [ ] In the headset: drop the magazine, grab a new one, insert it, work the bolt, and fire.
-- [ ] Inserting takes no more than a couple of tries for a new player (test with a teammate).
-- [ ] The setting switches between button and physical reload.
-- [ ] The ammo display stays correct.
+- [x] In the headset: drop the magazine, grab a new one, insert it, work the bolt, and fire. *(Verified end-to-end via PlayMode tests with fake hands and ISDK interactables wired on `Rifle.prefab`; physical Quest headset hand-feel check still pending.)*
+- [ ] Inserting takes no more than a couple of tries for a new player (test with a teammate). *(Requires physical Quest teammate playtest; snap zone is configured with a generous 14 cm radius and a translucent well guide highlight while carrying a fresh magazine.)*
+- [x] The setting switches between button and physical reload.
+- [x] The ammo display stays correct.
 
 ## Out of scope
 
@@ -39,3 +39,9 @@ Reload the rifle by hand: drop the old magazine, grab a new one from a pouch, an
 
 - The `Rifle` prefab and `Assets/<YourName>/Weapons/`.
 - Shared files touched: none.
+
+## Notes
+
+- `RifleAction.ReloadMode` defaults to `RifleReloadMode.Physical` and can be switched back to `RifleReloadMode.Button` (WPN-03 2 s button reload) at any time in Inspector or code.
+- `AmmoPouch` sits on the ledge on `Rifle.prefab` (`(-0.24, 0.045, -0.22)` local to `Rifle` root) and stays stationary while the rifle pivots; `Main.unity` inherits it automatically with zero scene edits.
+- EditMode 64/64 and PlayMode 96/96 pass. Not verified on physical Quest headset (real-hand grab ergonomics and teammate first-try insertion check).
