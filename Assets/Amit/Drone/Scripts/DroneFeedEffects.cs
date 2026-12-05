@@ -31,15 +31,15 @@ namespace BlindSpot.Drone
         [Header("Feed Overlay Quad")]
         [SerializeField] private Material feedOverlayMaterial;
         [SerializeField] private float distanceFromHead = 0.25f;
-        [SerializeField] private float quadScale = 2.0f;
-        [SerializeField] private Color feedTint = new Color(0.72f, 0.90f, 0.86f, 1f);
-        [SerializeField, Range(0f, 0.4f)] private float scanlineStrength = 0.085f;
-        [SerializeField, Range(40f, 480f)] private float scanlineCount = 190f;
-        [SerializeField, Range(0f, 0.4f)] private float grainStrength = 0.065f;
+        [SerializeField] private float quadScale = 0.78f;
+        [SerializeField] private Color feedTint = new Color(0.68f, 0.86f, 0.82f, 1f);
+        [SerializeField, Range(0f, 0.4f)] private float scanlineStrength = 0.055f;
+        [SerializeField, Range(40f, 480f)] private float scanlineCount = 240f;
+        [SerializeField, Range(0f, 0.4f)] private float grainStrength = 0.05f;
         [SerializeField, Range(0f, 0.4f)] private float edgeVignette = 0.14f;
 
         [Header("Static Levels & Bursts")]
-        [SerializeField, Range(0f, 0.3f)] private float baseStaticIntensity = 0.06f;
+        [SerializeField, Range(0f, 0.3f)] private float baseStaticIntensity = 0.02f;
         [SerializeField, Range(0f, 1f)] private float switchBurstIntensity = 0.85f;
         [SerializeField, Min(0.05f)] private float enterSwitchBurstDuration = 0.35f;
         [SerializeField, Min(0.05f)] private float exitSwitchBurstDuration = 0.22f;
@@ -61,6 +61,7 @@ namespace BlindSpot.Drone
         private GameObject quadObject;
         private MeshRenderer quadRenderer;
         private Material runtimeMaterial;
+        private Camera cachedHeadCamera;
         private float switchBurstTimer;
         private float switchBurstActiveDuration = 0.35f;
         private float currentStaticIntensity;
@@ -76,6 +77,10 @@ namespace BlindSpot.Drone
         public AudioSource StaticBurstSource => staticBurstSource;
         public AudioClip StaticBurstClip => staticBurstClip;
         public AudioMixerGroup DroneMixerGroup => droneMixerGroup;
+        public float DistanceFromHead => distanceFromHead;
+        public float QuadScale => quadScale;
+        public float ScanlineStrength => scanlineStrength;
+        public float GrainStrength => grainStrength;
         public float BaseStaticIntensity => baseStaticIntensity;
         public float EdgeWarningDistance => edgeWarningDistance;
         public float EnterSwitchBurstDuration => enterSwitchBurstDuration;
@@ -483,11 +488,25 @@ namespace BlindSpot.Drone
             if (quadObject.transform.parent != head)
             {
                 quadObject.transform.SetParent(head, false);
+                cachedHeadCamera = head.GetComponent<Camera>();
+            }
+            else if (cachedHeadCamera == null)
+            {
+                cachedHeadCamera = head.GetComponent<Camera>();
+            }
+
+            float quadHeight = quadScale;
+            float quadWidth = quadScale;
+            if (cachedHeadCamera != null && cachedHeadCamera.aspect > 1.25f)
+            {
+                float halfVert = distanceFromHead * Mathf.Tan(cachedHeadCamera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+                float requiredWidth = 2f * halfVert * cachedHeadCamera.aspect * 1.04f;
+                quadWidth = Mathf.Max(quadScale, requiredWidth);
             }
 
             quadObject.transform.localPosition = new Vector3(0f, 0f, distanceFromHead);
             quadObject.transform.localRotation = Quaternion.identity;
-            quadObject.transform.localScale = new Vector3(quadScale, quadScale, 1f);
+            quadObject.transform.localScale = new Vector3(quadWidth, quadHeight, 1f);
         }
 
         private void ResolveReferences(bool forceLookup)

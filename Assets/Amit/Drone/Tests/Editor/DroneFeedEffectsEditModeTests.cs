@@ -25,6 +25,10 @@ namespace BlindSpot.Drone.Tests
             Assert.IsNotNull(mat, $"Expected Material at {OverlayMatPath}");
             Assert.AreEqual(mat, feed.FeedOverlayMaterial);
             Assert.AreEqual("BlindSpot/DroneFeedOverlay", mat.shader.name);
+            Assert.AreEqual(0.25f, feed.DistanceFromHead, 0.02f, "Overlay quad should sit ~0.25 m from head.");
+            Assert.GreaterOrEqual(feed.QuadScale, 0.70f, "Overlay quad scale should cover the eye FOV without excessive UV stretch.");
+            Assert.LessOrEqual(feed.QuadScale, 0.85f, "Overlay quad scale should stay FOV-sized (~0.75-0.8 at 0.25 m).");
+            Assert.LessOrEqual(feed.BaseStaticIntensity, 0.03f, "Steady-state static should stay subtle so dusk lighting is preserved.");
 
             Assert.IsNotNull(feed.MotorWindSource, "DroneFeedEffects must have a motor/wind AudioSource.");
             Assert.IsNotNull(feed.MotorWindLoopClip, "DroneFeedEffects must have a motor/wind AudioClip.");

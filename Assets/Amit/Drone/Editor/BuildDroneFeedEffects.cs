@@ -276,12 +276,12 @@ namespace BlindSpot.Drone.Editor
                 mat.shader = shader;
             }
 
-            mat.SetColor("_TintColor", new Color(0.72f, 0.90f, 0.86f, 1f));
+            mat.SetColor("_TintColor", new Color(0.68f, 0.86f, 0.82f, 1f));
             mat.SetFloat("_FeedOpacity", 1f);
-            mat.SetFloat("_ScanlineStrength", 0.085f);
-            mat.SetFloat("_ScanlineCount", 190f);
-            mat.SetFloat("_GrainStrength", 0.065f);
-            mat.SetFloat("_StaticIntensity", 0.06f);
+            mat.SetFloat("_ScanlineStrength", 0.055f);
+            mat.SetFloat("_ScanlineCount", 240f);
+            mat.SetFloat("_GrainStrength", 0.05f);
+            mat.SetFloat("_StaticIntensity", 0.02f);
             mat.SetFloat("_EdgeVignette", 0.14f);
 
             EditorUtility.SetDirty(mat);
@@ -333,12 +333,13 @@ namespace BlindSpot.Drone.Editor
                 so.FindProperty("flightController").objectReferenceValue = flight;
                 so.FindProperty("feedOverlayMaterial").objectReferenceValue = overlayMat;
                 so.FindProperty("distanceFromHead").floatValue = 0.25f;
-                so.FindProperty("quadScale").floatValue = 2.0f;
-                so.FindProperty("scanlineStrength").floatValue = 0.085f;
-                so.FindProperty("scanlineCount").floatValue = 190f;
-                so.FindProperty("grainStrength").floatValue = 0.065f;
+                so.FindProperty("quadScale").floatValue = 0.78f;
+                so.FindProperty("feedTint").colorValue = new Color(0.68f, 0.86f, 0.82f, 1f);
+                so.FindProperty("scanlineStrength").floatValue = 0.055f;
+                so.FindProperty("scanlineCount").floatValue = 240f;
+                so.FindProperty("grainStrength").floatValue = 0.05f;
                 so.FindProperty("edgeVignette").floatValue = 0.14f;
-                so.FindProperty("baseStaticIntensity").floatValue = 0.06f;
+                so.FindProperty("baseStaticIntensity").floatValue = 0.02f;
                 so.FindProperty("switchBurstIntensity").floatValue = 0.85f;
                 so.FindProperty("enterSwitchBurstDuration").floatValue = 0.35f;
                 so.FindProperty("exitSwitchBurstDuration").floatValue = 0.22f;

@@ -27,11 +27,11 @@ Material:
     m_Floats:
     - _EdgeVignette: 0.14
     - _FeedOpacity: 1
-    - _GrainStrength: 0.065
-    - _ScanlineCount: 190
-    - _ScanlineStrength: 0.085
-    - _StaticIntensity: 0.06
+    - _GrainStrength: 0.05
+    - _ScanlineCount: 240
+    - _ScanlineStrength: 0.055
+    - _StaticIntensity: 0.02
     m_Colors:
-    - _TintColor: {r: 0.72, g: 0.9, b: 0.86, a: 1}
+    - _TintColor: {r: 0.68, g: 0.86, b: 0.82, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

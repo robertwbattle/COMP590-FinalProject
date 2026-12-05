@@ -798,13 +798,13 @@ MonoBehaviour:
   mapBounds: {fileID: 0}
   feedOverlayMaterial: {fileID: 2100000, guid: 77000b370914d4f7da377ec99c3f3b67, type: 2}
   distanceFromHead: 0.25
-  quadScale: 2
-  feedTint: {r: 0.72, g: 0.9, b: 0.86, a: 1}
-  scanlineStrength: 0.085
-  scanlineCount: 190
-  grainStrength: 0.065
+  quadScale: 0.78
+  feedTint: {r: 0.68, g: 0.86, b: 0.82, a: 1}
+  scanlineStrength: 0.055
+  scanlineCount: 240
+  grainStrength: 0.05
   edgeVignette: 0.14
-  baseStaticIntensity: 0.06
+  baseStaticIntensity: 0.02
   switchBurstIntensity: 0.85
   enterSwitchBurstDuration: 0.35
   exitSwitchBurstDuration: 0.22

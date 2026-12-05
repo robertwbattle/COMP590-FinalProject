@@ -46,4 +46,6 @@ Make the drone view feel like a camera feed you're watching, not your own eyes.
 
 - Generated in-project 2D radio-filtered `DroneMotorWindLoop.wav` and `DroneStaticBurst.wav` via `BuildDroneFeedEffects` (no third-party audio or textures added, so `CREDITS.md` did not need edits).
 - Wired `DroneFeedEffects` and its two 2D `AudioSource`s (routed to `BlindSpotMixer/Drone`) directly onto `Drone.prefab` on the `Drone` layer, so `Main.unity` inherits everything automatically without scene edits.
-- EditMode 66/66 and PlayMode 94/94 pass. Not verified on physical Quest headset (72 fps measurement and in-headset visual/audio feel).
+- Scaled the overlay quad to eye FOV (`0.78` at `0.25 m`, auto-widened horizontally only for wide >1.25 aspect cameras) and tuned `DroneFeedOverlay.shader` so steady-state scanlines, fine grain (~0.4 deg), and on-screen lens edge vignette mostly darken rather than lifting the dark dusk scene, while switch (`0.85`) and `MapBounds` edge bursts (`0.38..0.78`) remain strong.
+- Re-checked rendered drone views in `Main.unity`: steady-state mean luma shifts by `-1.35` to `-2.70` (dark pixels `<45` within `±0.4` sRGB) while switch bursts lift `+87..+90` luma and edge warnings lift `+50..+67` luma.
+- EditMode 69/69 and PlayMode 103/103 pass. Not verified on physical Quest headset (72 fps measurement and in-headset visual/audio feel).
