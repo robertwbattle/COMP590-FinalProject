@@ -1,0 +1,21 @@
+{
+    "name": "BlindSpot.TownMap.Editor",
+    "rootNamespace": "BlindSpot.TownMap.Editor",
+    "references": [
+        "BlindSpot.Shared",
+        "BlindSpot.TownMap",
+        "BlindSpot.Enemies",
+        "Oculus.Interaction"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
