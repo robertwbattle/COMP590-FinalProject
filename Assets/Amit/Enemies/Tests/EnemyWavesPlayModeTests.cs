@@ -81,7 +81,10 @@ namespace BlindSpot.Enemies.Tests
 
             Assert.AreEqual(5, defaultWaveConfig.Wave1EnemyCount);
             Assert.AreEqual(2, defaultWaveConfig.EnemiesAddedPerWave);
-            Assert.AreEqual(1.5f, defaultWaveConfig.BaseWalkSpeed, 0.001f);
+            Assert.AreEqual(WaveConfig.DefaultBaseWalkSpeed, defaultWaveConfig.BaseWalkSpeed, 0.001f);
+            Assert.AreEqual(WaveConfig.DefaultBaseStairSpeed, defaultWaveConfig.BaseStairSpeed, 0.001f);
+            Assert.Less(defaultWaveConfig.BaseStairSpeed, defaultWaveConfig.BaseWalkSpeed,
+                "Enemies must slow down when climbing the sniper tower stairs.");
             Assert.AreEqual(0.08f, defaultWaveConfig.SpeedIncreasePerWave, 0.0001f);
             Assert.AreEqual(2.0f, defaultWaveConfig.MinSpawnInterval, 0.001f);
             Assert.AreEqual(4.0f, defaultWaveConfig.MaxSpawnInterval, 0.001f);
@@ -173,7 +176,7 @@ namespace BlindSpot.Enemies.Tests
             for (int w = 1; w <= 5; w++)
             {
                 Assert.AreEqual(expectedCounts[w - 1], waveSpawnCounts[w], $"Wave {w} should spawn {expectedCounts[w - 1]} enemies.");
-                float expectedSpeed = 1.5f * Mathf.Pow(1.08f, w - 1);
+                float expectedSpeed = WaveConfig.DefaultBaseWalkSpeed * Mathf.Pow(1.08f, w - 1);
                 Assert.AreEqual(expectedSpeed, waveSpeeds[w], 0.005f, $"Wave {w} speed should increase 8% per wave.");
                 if (w > 1)
                 {

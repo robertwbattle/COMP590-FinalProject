@@ -8,8 +8,8 @@ namespace BlindSpot.Enemies
     {
         public const int DefaultWave1Count = 5;
         public const int DefaultAddedPerWave = 2;
-        public const float DefaultBaseWalkSpeed = 1.5f;
-        public const float DefaultBaseStairSpeed = 3.6f;
+        public const float DefaultBaseWalkSpeed = 1.0f;
+        public const float DefaultBaseStairSpeed = 0.7f;
         public const float DefaultSpeedIncreasePerWave = 0.08f;
         public const float DefaultMinSpawnInterval = 2.0f;
         public const float DefaultMaxSpawnInterval = 4.0f;

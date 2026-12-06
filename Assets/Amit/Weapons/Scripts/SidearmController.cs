@@ -78,6 +78,7 @@ namespace BlindSpot.Weapons
         private Quaternion _recoilPivotRestRot = Quaternion.identity;
         private Vector3 _muzzleRestLocalPos;
         private Vector3 _muzzleRestLocalForward = Vector3.forward;
+        private Vector3 _muzzleRestLocalUp = Vector3.up;
         private bool _hasCachedRestPose;
         private float _recoilPitch;
         private float _recoilPeakPitch;
@@ -143,6 +144,8 @@ namespace BlindSpot.Weapons
                 _muzzleRestLocalPos = PistolRoot.InverseTransformPoint(_muzzle.position);
                 Vector3 localFwd = PistolRoot.InverseTransformDirection(_muzzle.forward);
                 _muzzleRestLocalForward = localFwd.sqrMagnitude > 1e-6f ? localFwd.normalized : Vector3.forward;
+                Vector3 localUp = PistolRoot.InverseTransformDirection(_muzzle.up);
+                _muzzleRestLocalUp = localUp.sqrMagnitude > 1e-6f ? localUp.normalized : Vector3.up;
             }
 
             _hasCachedRestPose = true;
@@ -260,29 +263,49 @@ namespace BlindSpot.Weapons
             return true;
         }
 
-        /// <summary>Fires one 30 m hitscan round from the muzzle immediately (also usable by tests/tools).</summary>
-        public ShotResult Fire()
+        /// <summary>
+        /// Computes the exact rest-pose shot ray (muzzle origin and forward direction) used by
+        /// <see cref="Fire"/> and weapon laser sights, unaffected by transient visual recoil.
+        /// </summary>
+        public void GetAimRay(out Vector3 origin, out Vector3 direction)
+        {
+            GetAimBasis(out origin, out direction, out _);
+        }
+
+        /// <summary>
+        /// Computes the exact rest-pose muzzle origin, forward direction, and up vector used by
+        /// <see cref="Fire"/> and weapon laser sights, unaffected by transient visual recoil.
+        /// </summary>
+        public void GetAimBasis(out Vector3 origin, out Vector3 direction, out Vector3 up)
         {
             CacheRestPose();
 
-            Vector3 origin;
-            Vector3 direction;
             if (_recoilPivot != null && _muzzle != null)
             {
                 origin = PistolRoot.TransformPoint(_muzzleRestLocalPos);
-                direction = PistolRoot.TransformDirection(_muzzleRestLocalForward);
+                Vector3 worldFwd = PistolRoot.TransformDirection(_muzzleRestLocalForward);
+                direction = worldFwd.sqrMagnitude > 1e-6f ? worldFwd.normalized : PistolRoot.forward;
+                Vector3 worldUp = PistolRoot.TransformDirection(_muzzleRestLocalUp);
+                up = worldUp.sqrMagnitude > 1e-6f ? worldUp.normalized : PistolRoot.up;
             }
             else
             {
                 Transform originTransform = _muzzle != null ? _muzzle : PistolRoot;
                 origin = originTransform.position;
                 direction = originTransform.forward;
+                up = originTransform.up;
             }
+        }
+
+        /// <summary>Fires one 30 m hitscan round from the muzzle immediately (also usable by tests/tools).</summary>
+        public ShotResult Fire()
+        {
+            GetAimRay(out Vector3 origin, out Vector3 direction);
 
             ShotResult result = new ShotResult { Origin = origin, Direction = direction };
 
             int mask = BuildSafeHitMask(_hitMask);
-            if (Physics.Raycast(origin, direction, out RaycastHit hit, _range, mask, QueryTriggerInteraction.Ignore))
+            if (gameObject.scene.GetPhysicsScene().Raycast(origin, direction, out RaycastHit hit, _range, mask, QueryTriggerInteraction.Ignore))
             {
                 result.Hit = true;
                 result.Point = hit.point;
@@ -501,6 +524,11 @@ namespace BlindSpot.Weapons
             else
             {
                 _forceHolsteredInDrone = false;
+                if (_gripHandle != null)
+                {
+                    _gripHandle.Refresh();
+                }
+
                 if (!IsHeld)
                 {
                     SnapToHolster();

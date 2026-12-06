@@ -28,6 +28,38 @@ namespace BlindSpot.Enemies.Editor
         private const string SandboxScenePath = ScenesDir + "/EnemySandbox.unity";
         private const string NavSandboxScenePath = ScenesDir + "/EnemyNavigationSandbox.unity";
 
+        [MenuItem("BlindSpot/Enemies/Sync Enemy Prefab Speeds")]
+        public static void SyncEnemyPrefabSpeeds()
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(EnemyPrefabPath);
+            try
+            {
+                var agent = root.GetComponent<UnityEngine.AI.NavMeshAgent>();
+                if (agent != null)
+                {
+                    agent.speed = WaveConfig.DefaultBaseWalkSpeed;
+                }
+
+                var nav = root.GetComponent<EnemyNavigator>();
+                if (nav != null)
+                {
+                    var navSo = new SerializedObject(nav);
+                    navSo.FindProperty("walkSpeed").floatValue = WaveConfig.DefaultBaseWalkSpeed;
+                    navSo.FindProperty("stairSpeed").floatValue = WaveConfig.DefaultBaseStairSpeed;
+                    navSo.ApplyModifiedPropertiesWithoutUndo();
+                }
+
+                PrefabUtility.SaveAsPrefabAsset(root, EnemyPrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("[BuildEnemyPrefab] Synced Enemy.prefab speeds to WaveConfig defaults.");
+        }
+
         [MenuItem("BlindSpot/Enemies/Build Enemy Prefab and Sandboxes")]
         public static void BuildAll()
         {
@@ -69,7 +101,7 @@ namespace BlindSpot.Enemies.Editor
             NavMeshAgent agent = root.AddComponent<NavMeshAgent>();
             agent.radius = 0.28f;
             agent.height = 1.8f;
-            agent.speed = 1.5f;
+            agent.speed = WaveConfig.DefaultBaseWalkSpeed;
             agent.acceleration = 12f;
             agent.angularSpeed = 360f;
             agent.stoppingDistance = 0f;
@@ -128,8 +160,8 @@ namespace BlindSpot.Enemies.Editor
 
             // Wire default EnemyNavigator fields
             SerializedObject navSo = new SerializedObject(navigator);
-            navSo.FindProperty("walkSpeed").floatValue = 1.5f;
-            navSo.FindProperty("stairSpeed").floatValue = 1.5f;
+            navSo.FindProperty("walkSpeed").floatValue = WaveConfig.DefaultBaseWalkSpeed;
+            navSo.FindProperty("stairSpeed").floatValue = WaveConfig.DefaultBaseStairSpeed;
             navSo.FindProperty("waypointReachRadius").floatValue = 0.85f;
             navSo.FindProperty("stairBottomReachRadius").floatValue = 0.95f;
             navSo.FindProperty("stairTopReachRadius").floatValue = 0.5f;
@@ -290,8 +322,8 @@ namespace BlindSpot.Enemies.Editor
             {
                 routesProp.GetArrayElementAtIndex(i).objectReferenceValue = routes[i];
             }
-            spawnerSo.FindProperty("walkSpeed").floatValue = 1.5f;
-            spawnerSo.FindProperty("stairSpeed").floatValue = 1.5f;
+            spawnerSo.FindProperty("walkSpeed").floatValue = WaveConfig.DefaultBaseWalkSpeed;
+            spawnerSo.FindProperty("stairSpeed").floatValue = WaveConfig.DefaultBaseStairSpeed;
             spawnerSo.FindProperty("spawnOnePerRouteOnStart").boolValue = true;
             spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 
