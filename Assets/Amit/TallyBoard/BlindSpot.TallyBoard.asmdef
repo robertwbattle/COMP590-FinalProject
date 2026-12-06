@@ -1,0 +1,16 @@
+{
+    "name": "BlindSpot.TallyBoard",
+    "rootNamespace": "BlindSpot.TallyBoard",
+    "references": [
+        "BlindSpot.Shared"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
