@@ -4,7 +4,8 @@
     "references": [
         "BlindSpot.Shared",
         "BlindSpot.Haptics",
-        "Meta.XR.Audio"
+        "Meta.XR.Audio",
+        "Oculus.VR"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
