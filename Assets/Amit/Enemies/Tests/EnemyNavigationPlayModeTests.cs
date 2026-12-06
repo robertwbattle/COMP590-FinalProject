@@ -375,5 +375,105 @@ namespace BlindSpot.Enemies.Tests
             Assert.IsTrue(sawOnStairs, "Enemy must report IsOnStairs == true while climbing Town stairs.");
             Assert.LessOrEqual(Vector3.Distance(ctrl.transform.position, anchors.StairTop.position), 0.55f);
         }
+        [UnityTest]
+        public IEnumerator Enemy_SlowsDownNearTowerAndOnStairs_ComparedToOpenStreet()
+        {
+            GameObject tower = SpawnTracked(mockTowerPrefab, Vector3.zero);
+            TowerAnchors anchors = tower.GetComponent<TowerAnchors>();
+            EnemyRoute[] routes = tower.GetComponentsInChildren<EnemyRoute>();
+            Assert.Greater(routes.Length, 0);
+            yield return null;
+
+            Time.timeScale = 5f;
+
+            List<Vector3> pts = routes[0].GetWaypointPositions();
+            GameObject go = SpawnTracked(enemyPrefab, pts[0]);
+            EnemyNavigator nav = go.GetComponent<EnemyNavigator>();
+            nav.ConfigureStreetPausesForTesting(false, 10f, 10f, 1f, 1f);
+            nav.SetRoute(pts, anchors, WaveConfig.DefaultBaseWalkSpeed, WaveConfig.DefaultBaseStairSpeed);
+
+            float streetSpeed = -1f;
+            float nearTowerSpeed = -1f;
+            float stairSpeed = -1f;
+            float elapsedSim = 0f;
+
+            while (elapsedSim < 70f && nav.Phase != NavigationPhase.CaughtPlayer)
+            {
+                if (nav.Phase == NavigationPhase.FollowingRoute && !nav.IsNearTower && streetSpeed < 0f)
+                {
+                    streetSpeed = nav.CurrentTargetSpeed;
+                }
+                else if (nav.IsNearTower && nav.Phase != NavigationPhase.ClimbingStairs && nearTowerSpeed < 0f)
+                {
+                    nearTowerSpeed = nav.CurrentTargetSpeed;
+                }
+                else if (nav.Phase == NavigationPhase.ClimbingStairs && stairSpeed < 0f)
+                {
+                    stairSpeed = nav.CurrentTargetSpeed;
+                }
+
+                elapsedSim += Time.deltaTime;
+                yield return null;
+            }
+
+            Assert.AreEqual(NavigationPhase.CaughtPlayer, nav.Phase, "Enemy must complete route to StairTop.");
+            Assert.AreEqual(WaveConfig.DefaultBaseWalkSpeed, streetSpeed, 0.01f,
+                "Open-street speed must match slower base walk speed.");
+            Assert.Greater(nearTowerSpeed, 0f, "Enemy must enter near-tower slowdown zone.");
+            Assert.Less(nearTowerSpeed, streetSpeed * 0.85f,
+                $"Enemy must slow down near the sniper tower (near={nearTowerSpeed:F2} vs street={streetSpeed:F2}).");
+            Assert.AreEqual(WaveConfig.DefaultBaseStairSpeed, stairSpeed, 0.01f,
+                "Stair climb speed must match slower base stair speed.");
+            Assert.Less(stairSpeed, streetSpeed,
+                $"Enemy must climb sniper tower stairs slower than street walking (stairs={stairSpeed:F2} vs street={streetSpeed:F2}).");
+        }
+
+        [UnityTest]
+        public IEnumerator Enemy_PausesPeriodicallyOnStreet_HaltsVelocity_AndResumesToReachTower()
+        {
+            GameObject tower = SpawnTracked(mockTowerPrefab, Vector3.zero);
+            TowerAnchors anchors = tower.GetComponent<TowerAnchors>();
+            EnemyRoute[] routes = tower.GetComponentsInChildren<EnemyRoute>();
+            Assert.Greater(routes.Length, 0);
+            yield return null;
+
+            Time.timeScale = 5f;
+
+            List<Vector3> pts = routes[0].GetWaypointPositions();
+            GameObject go = SpawnTracked(enemyPrefab, pts[0]);
+            EnemyController ctrl = go.GetComponent<EnemyController>();
+            EnemyNavigator nav = go.GetComponent<EnemyNavigator>();
+            nav.ConfigureStreetPausesForTesting(true, 1.0f, 1.5f, 0.8f, 1.0f);
+            nav.SetRoute(pts, anchors, 1.2f, 0.8f);
+
+            bool sawPausedWithZeroVelocity = false;
+            bool sawResumedAfterPause = false;
+            float elapsedSim = 0f;
+
+            while (elapsedSim < 75f && nav.Phase != NavigationPhase.CaughtPlayer)
+            {
+                if (nav.IsPaused)
+                {
+                    if (ctrl.Velocity.sqrMagnitude < 0.0001f)
+                    {
+                        sawPausedWithZeroVelocity = true;
+                    }
+                }
+                else if (nav.PauseCount > 0 && ctrl.Velocity.magnitude > 0.2f)
+                {
+                    sawResumedAfterPause = true;
+                }
+
+                elapsedSim += Time.deltaTime;
+                yield return null;
+            }
+
+            Assert.GreaterOrEqual(nav.PauseCount, 1, "Enemy must pause at least once while walking the street route.");
+            Assert.IsTrue(sawPausedWithZeroVelocity, "Enemy must report zero velocity while paused.");
+            Assert.IsTrue(sawResumedAfterPause, "Enemy must resume moving after a street pause.");
+            Assert.AreEqual(NavigationPhase.CaughtPlayer, nav.Phase,
+                "Enemy must still reach StairTop after street pauses.");
+        }
     }
 }
+

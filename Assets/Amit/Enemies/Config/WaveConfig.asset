@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: BlindSpot.Enemies::BlindSpot.Enemies.WaveConfig
   wave1EnemyCount: 5
   enemiesAddedPerWave: 2
-  baseWalkSpeed: 1.5
-  baseStairSpeed: 3.6
+  baseWalkSpeed: 1
+  baseStairSpeed: 0.7
   speedIncreasePerWave: 0.08
   minSpawnInterval: 2
   maxSpawnInterval: 4

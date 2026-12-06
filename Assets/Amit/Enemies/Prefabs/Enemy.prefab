@@ -98,7 +98,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.28
-  m_Speed: 1.5
+  m_Speed: 1
   m_Acceleration: 12
   avoidancePriority: 50
   m_AngularSpeed: 360
@@ -122,8 +122,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e59b8b19a1eca4b718928f71c8bc03e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BlindSpot.Enemies::BlindSpot.Enemies.EnemyNavigator
-  walkSpeed: 1.5
-  stairSpeed: 1.5
+  walkSpeed: 1
+  stairSpeed: 0.7
+  towerSlowRadius: 10
+  towerApproachSpeedMultiplier: 0.7
+  enableStreetPauses: 1
+  minWalkSecondsBeforePause: 4
+  maxWalkSecondsBeforePause: 7.5
+  minPauseDuration: 1.4
+  maxPauseDuration: 2.6
   waypointReachRadius: 0.85
   stairBottomReachRadius: 0.95
   stairTopReachRadius: 0.5

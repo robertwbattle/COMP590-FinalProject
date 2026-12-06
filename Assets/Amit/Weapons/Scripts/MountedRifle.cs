@@ -315,23 +315,47 @@ namespace BlindSpot.Weapons
             return true;
         }
 
-        /// <summary>Fires one shot now, ignoring who holds the rifle and the ammo (tests and tools).</summary>
-        public ShotResult Fire()
+        /// <summary>
+        /// Computes the exact rest-pose shot ray (muzzle origin and forward direction) used by
+        /// <see cref="Fire"/> and weapon laser sights, unaffected by transient visual recoil.
+        /// </summary>
+        public void GetAimRay(out Vector3 origin, out Vector3 direction)
         {
-            Vector3 origin;
-            Vector3 direction;
+            GetAimBasis(out origin, out direction, out _);
+        }
+
+        /// <summary>
+        /// Computes the exact rest-pose muzzle origin, forward direction, and up vector used by
+        /// <see cref="Fire"/> and weapon laser sights, unaffected by transient visual recoil.
+        /// </summary>
+        public void GetAimBasis(out Vector3 origin, out Vector3 direction, out Vector3 up)
+        {
             if (_pivot != null && _muzzle != null)
             {
                 Vector3 muzzleLocalToPivot = _pivot.InverseTransformPoint(_muzzle.position);
                 Quaternion restPivotWorldRot = transform.rotation * Quaternion.Euler(-_pitch, _yaw, 0f);
                 origin = _pivot.position + restPivotWorldRot * muzzleLocalToPivot;
                 direction = restPivotWorldRot * Vector3.forward;
+                up = restPivotWorldRot * Vector3.up;
             }
-            else
+            else if (_muzzle != null)
             {
                 origin = _muzzle.position;
                 direction = _muzzle.forward;
+                up = _muzzle.up;
             }
+            else
+            {
+                origin = transform.position;
+                direction = transform.forward;
+                up = transform.up;
+            }
+        }
+
+        /// <summary>Fires one shot now, ignoring who holds the rifle and the ammo (tests and tools).</summary>
+        public ShotResult Fire()
+        {
+            GetAimRay(out Vector3 origin, out Vector3 direction);
 
             var result = new ShotResult { Origin = origin, Direction = direction };
 
