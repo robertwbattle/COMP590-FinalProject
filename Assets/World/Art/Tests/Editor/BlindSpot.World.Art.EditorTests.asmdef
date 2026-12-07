@@ -1,0 +1,8 @@
+{
+    "name": "BlindSpot.World.Art.EditorTests",
+    "rootNamespace": "BlindSpot.World.Art.Tests",
+    "references": ["BlindSpot.Shared", "Unity.AI.Navigation"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}
