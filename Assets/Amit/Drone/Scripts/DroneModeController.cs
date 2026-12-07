@@ -161,6 +161,7 @@ namespace BlindSpot.Drone
             }
             else if (targetMode == PlayerMode.Tower)
             {
+                CaptureCurrentNestPose();
                 RestoreTowerPoseAndHands();
             }
         }
@@ -296,6 +297,9 @@ namespace BlindSpot.Drone
         {
             if (targetMode == PlayerMode.Drone)
             {
+                // Capture the active tower rig pose (including any startup height lift) before teleporting.
+                CaptureCurrentNestPose();
+
                 // Release held items before moving the rig so rifle/sidearm detach cleanly.
                 ReleaseHeldItemsAndDisableInteractors();
                 HideTowerHandsAndControllers();
@@ -433,6 +437,26 @@ namespace BlindSpot.Drone
             hiddenTowerRenderers.Clear();
         }
 
+        private void CaptureCurrentNestPose()
+        {
+            if (GameSignals.CurrentMode != PlayerMode.Tower)
+            {
+                return;
+            }
+
+            if (playerRig != null && playerRig.Root != null)
+            {
+                nestRootPosition = playerRig.Root.position;
+                nestRootRotation = playerRig.Root.rotation;
+                hasStoredNestPose = true;
+
+                if (nestAudioListener != null)
+                {
+                    nestAudioListener.UpdateNestAnchor(nestRootPosition, nestRootRotation);
+                }
+            }
+        }
+
         private void EnsureNestPoseCaptured()
         {
             if (hasStoredNestPose)
@@ -440,16 +464,16 @@ namespace BlindSpot.Drone
                 return;
             }
 
-            if (towerAnchors != null && towerAnchors.Nest != null)
-            {
-                nestRootPosition = towerAnchors.Nest.position;
-                nestRootRotation = towerAnchors.Nest.rotation;
-                hasStoredNestPose = true;
-            }
-            else if (playerRig != null && playerRig.Root != null)
+            if (playerRig != null && playerRig.Root != null)
             {
                 nestRootPosition = playerRig.Root.position;
                 nestRootRotation = playerRig.Root.rotation;
+                hasStoredNestPose = true;
+            }
+            else if (towerAnchors != null && towerAnchors.Nest != null)
+            {
+                nestRootPosition = towerAnchors.Nest.position;
+                nestRootRotation = towerAnchors.Nest.rotation;
                 hasStoredNestPose = true;
             }
         }
