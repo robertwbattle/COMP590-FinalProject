@@ -16,7 +16,7 @@ namespace BlindSpot.Weapons.Editor
         public const string WoodPath = Root + "/Prefabs/TestWoodPanel.prefab";
         public const string StonePath = Root + "/Prefabs/TestStonePanel.prefab";
 
-        [MenuItem("BlindSpot/Weapons/Create Wall Bang Sandbox (WPN-04)")]
+        [MenuItem("BlindSpot/Weapons/Create Wall Bang Sandbox")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

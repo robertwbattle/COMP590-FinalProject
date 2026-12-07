@@ -42,7 +42,7 @@ namespace BlindSpot.NestClutter.Editor
         private const string ExistingWoodTexPath = "Assets/World/ThirdParty/AmbientCG_Textures/WoodFloor040_1K-JPG_Color.jpg";
         private const string MixerPath = "Assets/Audio/Mixers/BlindSpotMixer.mixer";
 
-        [MenuItem("Blind Spot/Build POL-07 Nest Clutter")]
+        [MenuItem("BlindSpot/NestClutter/Build Nest Clutter")]
         public static void BuildAll()
         {
             EnsureFolder(AudioDir);

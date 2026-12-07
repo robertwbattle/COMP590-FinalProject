@@ -21,7 +21,7 @@ namespace BlindSpot.Weapons.Editor
 
         private const int SampleRate = 44100;
 
-        [MenuItem("BlindSpot/Weapons/Build Shell Casings (POL-02)")]
+        [MenuItem("BlindSpot/Weapons/Build Shell Casings")]
         public static void BuildAll()
         {
             EnsureFolder(WeaponsRoot, "Audio");

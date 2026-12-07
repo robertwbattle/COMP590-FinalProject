@@ -19,7 +19,7 @@ namespace BlindSpot.GameFlow.Editor
 
         private const int SampleRate = 44100;
 
-        [MenuItem("BlindSpot/GameFlow/Build Caught Sequence (POL-01)")]
+        [MenuItem("BlindSpot/GameFlow/Build Caught Sequence")]
         public static void BuildAll()
         {
             EnsureFolder("Assets/GameFlow", "Audio");

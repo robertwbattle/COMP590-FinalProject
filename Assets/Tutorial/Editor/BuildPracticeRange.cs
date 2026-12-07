@@ -32,7 +32,7 @@ namespace BlindSpot.Tutorial.Editor
 
         private const int SampleRate = 44100;
 
-        [MenuItem("BlindSpot/Tutorial/Build Practice Range Prefab & Sandbox (POL-04)")]
+        [MenuItem("BlindSpot/Tutorial/Build Practice Range Prefab & Sandbox")]
         public static void BuildAll()
         {
             EnsureFolder("Assets", "Tutorial");

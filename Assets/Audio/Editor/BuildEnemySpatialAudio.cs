@@ -33,7 +33,7 @@ namespace BlindSpot.Audio.Editor
         private const string DronePrefabPath = "Assets/Drone/Prefabs/Drone.prefab";
         private const string TestTargetPrefabPath = "Assets/Shared/Testing/TestTarget.prefab";
 
-        [MenuItem("BlindSpot/Audio/Build Enemy Spatial Audio (AUD-01)")]
+        [MenuItem("BlindSpot/Audio/Build Enemy Spatial Audio")]
         public static void BuildAll()
         {
             ConfigureMonoAudioImporters();

@@ -26,7 +26,7 @@ namespace BlindSpot.World.Art.Editor
         static Material stone, plaster, timber, roof, iron;
         static string region;
 
-        [MenuItem("BlindSpot/World/Build Abandoned Town Art (WLD-04)")]
+        [MenuItem("BlindSpot/World/Build Abandoned Town Art")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -391,7 +391,7 @@ namespace BlindSpot.World.Art.Editor
             int slash=path.LastIndexOf('/');EnsureFolder(path.Substring(0,slash));AssetDatabase.CreateFolder(path.Substring(0,slash),path.Substring(slash+1));
         }
 
-        [MenuItem("BlindSpot/World/Open Abandoned Town Sandbox (WLD-04)")]
+        [MenuItem("BlindSpot/World/Open Abandoned Town Sandbox")]
         public static void CreateSandbox()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Use Edit Mode.");

@@ -19,7 +19,7 @@ namespace BlindSpot.World.Editor
         const string MaterialPath = Root + "/Materials/ThinWoodPlanks.mat";
         const string TargetPath = "Assets/Shared/Testing/TestTarget.prefab";
 
-        [MenuItem("BlindSpot/World/Configure Thin Surfaces (WLD-02)")]
+        [MenuItem("BlindSpot/World/Configure Thin Surfaces")]
         public static void ConfigureTown()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -62,7 +62,7 @@ namespace BlindSpot.World.Editor
             }
         }
 
-        [MenuItem("BlindSpot/World/Create Thin Surfaces Sandbox (WLD-02)")]
+        [MenuItem("BlindSpot/World/Create Thin Surfaces Sandbox")]
         public static void CreateSandbox()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

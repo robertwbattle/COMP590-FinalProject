@@ -52,7 +52,7 @@ namespace BlindSpot.TownMap.Editor
         private const int MapPixelBottom = 112;
         private const int MapPixelTop = TexSize - 88;
 
-        [MenuItem("Blind Spot/Build POL-06 Town Map Table")]
+        [MenuItem("BlindSpot/TownMap/Build Town Map Table")]
         public static void BuildAll()
         {
             EnsureFolder(TexturesDir);

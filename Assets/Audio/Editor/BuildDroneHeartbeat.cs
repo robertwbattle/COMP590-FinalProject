@@ -31,7 +31,7 @@ namespace BlindSpot.Audio.Editor
         private const string PlayerRigPrefabPath = "Assets/Foundation/Prefabs/PlayerRig.prefab";
         private const string TestTargetPrefabPath = "Assets/Shared/Testing/TestTarget.prefab";
 
-        [MenuItem("BlindSpot/Audio/Build Drone Heartbeat (AUD-03)")]
+        [MenuItem("BlindSpot/Audio/Build Drone Heartbeat")]
         public static void BuildAll()
         {
             EnsureFolder(AudioRoot, "Generated");

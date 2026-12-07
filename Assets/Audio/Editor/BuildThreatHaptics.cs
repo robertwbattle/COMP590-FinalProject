@@ -25,7 +25,7 @@ namespace BlindSpot.Audio.Editor
         private const string DronePrefabPath = "Assets/Drone/Prefabs/Drone.prefab";
         private const string TestTargetPrefabPath = "Assets/Shared/Testing/TestTarget.prefab";
 
-        [MenuItem("BlindSpot/Audio/Build Threat Haptics (AUD-02)")]
+        [MenuItem("BlindSpot/Audio/Build Threat Haptics")]
         public static void BuildAll()
         {
             GameObject threatHapticsPrefab = BuildThreatHapticsPrefab();

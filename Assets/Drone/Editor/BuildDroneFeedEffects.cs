@@ -36,7 +36,7 @@ namespace BlindSpot.Drone.Editor
         private const string PlayerRigPrefabPath = "Assets/Foundation/Prefabs/PlayerRig.prefab";
         private const string TestTargetPrefabPath = "Assets/Shared/Testing/TestTarget.prefab";
 
-        [MenuItem("BlindSpot/Drone/Build Drone Feed Effects & Sound (DRN-06)")]
+        [MenuItem("BlindSpot/Drone/Build Drone Feed Effects & Sound")]
         public static void BuildAll()
         {
             EnsureFolder(DroneRoot, "Audio");

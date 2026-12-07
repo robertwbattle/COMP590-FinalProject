@@ -23,7 +23,7 @@ namespace BlindSpot.Audio.Editor
 
         private const int SampleRate = 44100;
 
-        [MenuItem("BlindSpot/Audio/Build Player Breathing & Fog (POL-03)")]
+        [MenuItem("BlindSpot/Audio/Build Player Breathing & Fog")]
         public static void BuildAll()
         {
             EnsureFolder(AudioRoot, "Generated");

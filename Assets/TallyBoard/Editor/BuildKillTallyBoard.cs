@@ -28,7 +28,7 @@ namespace BlindSpot.TallyBoard.Editor
         public static readonly Vector3 DefaultNestWorldPosition = new Vector3(-1.82f, 15.0f, 3.65f);
         public static readonly Vector3 DefaultLookTarget = new Vector3(0.0f, 15.0f, 3.80f);
 
-        [MenuItem("Blind Spot/Build POL-05 Kill Tally Board")]
+        [MenuItem("BlindSpot/TallyBoard/Build Kill Tally Board")]
         public static void BuildAll()
         {
             EnsureFolder(MaterialsDir);

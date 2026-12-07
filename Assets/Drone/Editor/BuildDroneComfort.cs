@@ -24,7 +24,7 @@ namespace BlindSpot.Drone.Editor
         private const string TownPrefabPath = "Assets/World/Prefabs/Town.prefab";
         private const string PlayerRigPrefabPath = "Assets/Foundation/Prefabs/PlayerRig.prefab";
 
-        [MenuItem("BlindSpot/Drone/Build Drone Comfort Vignette & Turn Options (DRN-03)")]
+        [MenuItem("BlindSpot/Drone/Build Drone Comfort Vignette & Turn Options")]
         public static void BuildAll()
         {
             EnsureFolder(DroneRoot, "Config");

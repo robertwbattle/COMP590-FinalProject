@@ -28,7 +28,7 @@ namespace BlindSpot.Enemies.Art.Editor
         static readonly Color Eyes = new Color(.055f,.052f,.044f);
         const int EnemyLayer = 7;
 
-        [MenuItem("BlindSpot/Enemies/Build Enemy Model and Animations (ENM-05)")]
+        [MenuItem("BlindSpot/Enemies/Build Enemy Model and Animations")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Build enemy art in Edit Mode.");
@@ -244,7 +244,7 @@ namespace BlindSpot.Enemies.Art.Editor
             EditorUtility.SetDirty(controller);AssetDatabase.SaveAssetIfDirty(controller);return controller;
         }
 
-        [MenuItem("BlindSpot/Enemies/Open Enemy Art Sandbox (ENM-05)")]
+        [MenuItem("BlindSpot/Enemies/Open Enemy Art Sandbox")]
         public static void CreateSandbox()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Use Edit Mode.");

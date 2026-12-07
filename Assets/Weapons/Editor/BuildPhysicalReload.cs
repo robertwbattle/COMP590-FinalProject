@@ -27,7 +27,7 @@ namespace BlindSpot.Weapons.Editor
         private const string DroppedMagPrefabPath = PrefabsDir + "/DroppedMagazine.prefab";
         private const string RiflePrefabPath = PrefabsDir + "/Rifle.prefab";
 
-        [MenuItem("BlindSpot/Weapons/Build Physical Magazine Reload (WPN-07)")]
+        [MenuItem("BlindSpot/Weapons/Build Physical Magazine Reload")]
         public static void BuildAll()
         {
             Material matMag = CreateOrUpdateLitMat(MagMatPath, new Color(0.16f, 0.17f, 0.19f), 0.65f, 0.42f);
