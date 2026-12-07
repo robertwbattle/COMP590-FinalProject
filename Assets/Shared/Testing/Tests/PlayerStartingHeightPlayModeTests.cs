@@ -140,7 +140,7 @@ namespace BlindSpot.Shared.Tests
         [UnityTest]
         public IEnumerator PlayerRigPrefab_HasPlayerStartingHeightConfigured()
         {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Amit/Foundation/Prefabs/PlayerRig.prefab");
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Foundation/Prefabs/PlayerRig.prefab");
             Assert.IsNotNull(prefab, "PlayerRig.prefab must exist.");
 
             PlayerStartingHeight component = prefab.GetComponent<PlayerStartingHeight>();

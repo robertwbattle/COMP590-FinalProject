@@ -1,0 +1,8 @@
+{
+    "name": "BlindSpot.World.EditorTests",
+    "rootNamespace": "BlindSpot.World.Tests",
+    "references": ["BlindSpot.Shared"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}

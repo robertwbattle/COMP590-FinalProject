@@ -1,8 +1,0 @@
-{
-    "name": "BlindSpot.Jay.Weapons.EditorTests",
-    "rootNamespace": "BlindSpot.Jay.Weapons.Tests",
-    "references": ["BlindSpot.Shared", "BlindSpot.Weapons"],
-    "includePlatforms": ["Editor"],
-    "optionalUnityReferences": ["TestAssemblies"],
-    "autoReferenced": false
-}
