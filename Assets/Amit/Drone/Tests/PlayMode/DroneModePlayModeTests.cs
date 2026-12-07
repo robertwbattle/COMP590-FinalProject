@@ -269,6 +269,40 @@ namespace BlindSpot.Drone.Tests
             Assert.AreEqual(PlayerMode.Tower, GameSignals.CurrentMode);
         }
 
+        [UnityTest]
+        public IEnumerator RaisedPlayerRigPose_PreservedAcrossDroneSwitchesAndRunStarted()
+        {
+            drone.FadeDurationSeconds = 0f;
+
+            // Simulate Main.unity raised PlayerRig (+ seated startup lift), higher and further forward than TowerAnchors.Nest.
+            Vector3 raisedPose = new Vector3(0f, 15.75f, 3.95f);
+            rigRefs.Root.SetPositionAndRotation(raisedPose, Quaternion.identity);
+
+            // Clicking Start while already in Tower mode must keep the raised pose (never snap down to anchors.Nest).
+            GameSignals.RunState = RunState.Playing;
+            GameSignals.RaiseRunStarted();
+            yield return null;
+
+            Assert.Less(Vector3.Distance(rigRefs.Root.position, raisedPose), 0.0001f,
+                "RunStarted in Tower mode must preserve the raised PlayerRig height.");
+
+            drone.PlaceAtDebugTownSpot();
+            Assert.IsTrue(drone.ToggleMode());
+            Assert.AreEqual(PlayerMode.Drone, GameSignals.CurrentMode);
+            yield return null;
+
+            Vector3 expectedEarPos = raisedPose + rigRefs.Head.localPosition;
+            Assert.Less(Vector3.Distance(drone.NestAudioListener.transform.position, expectedEarPos), 0.01f,
+                "NestAudioListener must reflect the raised PlayerRig pose in Drone mode.");
+
+            Assert.IsTrue(drone.ToggleMode());
+            Assert.AreEqual(PlayerMode.Tower, GameSignals.CurrentMode);
+            yield return null;
+
+            Assert.Less(Vector3.Distance(rigRefs.Root.position, raisedPose), 0.0001f,
+                "Returning from Drone mode must restore the raised PlayerRig pose without snapping down to anchors.Nest.");
+        }
+
         private static Transform CreateAnchor(Transform parent, string name, Vector3 pos, Quaternion rot)
         {
             GameObject go = new GameObject(name);

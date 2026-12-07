@@ -198,6 +198,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1668597654444956834}
   - component: {fileID: 3917328764767559963}
+  - component: {fileID: 4928173645102938471}
   m_Layer: 6
   m_Name: PlayerRig
   m_TagString: Untagged
@@ -237,6 +238,22 @@ MonoBehaviour:
   Head: {fileID: 5813214955720520821}
   LeftHand: {fileID: 5817773164202103567}
   RightHand: {fileID: 5810591872223851703}
+--- !u!114 &4928173645102938471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8266525529303581172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7c4e91f8b324d6ea2f5019c8e3b74d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlindSpot.Shared::BlindSpot.Shared.PlayerStartingHeight
+  minEyeHeightAboveRoot: 1.45
+  settleSeconds: 0.5
+  trackedFloorHeightThreshold: 0.25
+  rigRefs: {fileID: 3917328764767559963}
 --- !u!1001 &5813214955720388343
 PrefabInstance:
   m_ObjectHideFlags: 0
