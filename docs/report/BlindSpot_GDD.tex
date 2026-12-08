@@ -1,0 +1,221 @@
+% Blind Spot: Game Design Document (COMP 590 final report)
+% Build: pdflatex BlindSpot_GDD.tex (run twice for references)
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\renewcommand{\rmdefault}{ptm}
+\usepackage[margin=0.62in,top=0.6in,bottom=0.65in,columnsep=0.25in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Blind Spot: Game Design Document},pdfauthor={Amit Khanal, Robert Battle, Jay Bhatta},pdfsubject={COMP 590 Virtual Reality final project}}
+
+\definecolor{amber}{HTML}{B5822A}
+\definecolor{ink}{HTML}{0E1316}
+\definecolor{slate}{HTML}{55636B}
+\definecolor{callout}{HTML}{FFF3D6}
+
+\titleformat{\section}{\sffamily\bfseries\large\color{ink}}{\thesection}{0.5em}{}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{slate}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{7pt plus 2pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt}{2pt}
+\setlist{nosep,leftmargin=1.1em,topsep=2pt}
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{8pt plus 2pt}
+\setlength{\floatsep}{6pt plus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\title{\vspace{-1.6em}\sffamily\bfseries\Large Blind Spot: Game Design Document\\[2pt]
+\normalsize\mdseries A sniping and attention management game for the Meta Quest}
+\author{\sffamily Amit Khanal \quad Robert Battle \quad Jay Bhatta\\[1pt]
+\small COMP 590 Virtual Reality, UNC Chapel Hill \quad December 8, 2026}
+\date{\vspace{-2.2em}}
+
+\begin{document}
+\maketitle
+
+\noindent\colorbox{callout}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\raggedright
+\textbf{Narrated gameplay video:} \textbf{[INSERT VIDEO URL]}\\
+\textbf{Source:} {\footnotesize\url{https://github.com/robertwbattle/COMP590-FinalProject}}}}
+
+\section{Executive Summary}
+\textbf{Concept.} \emph{Blind Spot} is a single-player VR game that runs standalone on the Meta Quest. It was built in Unity 6000.5.9f1 (URP) with the Meta XR SDK 209. The player defends a clock tower with a mounted sniper rifle while enemies walk in from across an abandoned town. Some enemies move through buildings where the rifle cannot see them. A recon drone can find them, but while the player flies it, nobody is watching the tower, and the only stairwell is behind the player's back.
+
+\textbf{Genre and aesthetic.} \emph{Blind Spot} combines a stationary sniper game with tower defence. The pitch described the target feeling as \emph{focused, then paranoid}: in control through the scope, and vulnerable the second the player looks away. The intended experience blends the tactile experience of sniper games with 3D navigation and attention management. The art is low-poly and minimal, and the sky shifts from dusk to blue twilight as the waves get harder.
+
+\textbf{Audience.} Quest owners who enjoy short score-chasing sessions and have room to stand and turn around. The tower uses no artificial locomotion, which keeps it comfortable for VR newcomers. Drone flight is optional and tuned for comfort.
+
+\textbf{Inspirations and references.} Salen and Zimmerman's definition of a game~\cite{salen}, as collected in Juul's survey of game definitions~\cite{juul}, guided the rules and scoring. Turret-defence and shooting-gallery games gave us the fixed vantage point and the escalating waves. The drone's comfort settings follow research on dynamic field-of-view restriction~\cite{fernandes} and on cybersickness~\cite{laviola}. The audio draws on presence research~\cite{slater} and the HRTF spatialization in the Meta XR Audio SDK~\cite{metaaudio}. In the tower, sound is the player's rear-view mirror.
+
+\textbf{Scope.} One map, one player, and endless waves. The project has about 160 C\# files (systems, Editor builders, and tests) and 200 automated tests (69 EditMode, 131 PlayMode), built over 58 merged pull requests in 13 days. It runs standalone on the Quest.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[height=1.52in]{figures/tower_view.jpg}\hfill
+\includegraphics[height=1.52in]{figures/nest_blindspot.jpg}\hfill
+\begin{minipage}[b]{0.222\textwidth}
+\includegraphics[width=\linewidth]{figures/dusk_wave1.jpg}\\[1pt]
+\includegraphics[width=\linewidth]{figures/twilight_wave5.jpg}
+\end{minipage}
+\caption{Left: the tower view in wave 1, with the bipod rifle, the score and wave HUD, the controllers, and enemies on the main street. Middle: turning around in the nest toward the stairwell door (the blind spot), the map table, nest clutter, and the chalk kill tally. Right: the same view at wave 1 (dusk) and wave 5 (twilight), driven by \code{TwilightLightingDriver}. All captures are from the shipped \code{Main.unity}.}
+\label{fig:views}
+\end{figure*}
+
+\section{Gameplay}
+\textbf{Objective.} Pick off waves of enemies for as long as you can, scoring as many points as possible in one run. The run ends when an enemy reaches the tower and attacks the player: one touch, with no health bar. Enemies never shoot. Their only threat is reaching the nest.
+
+\textbf{Core loop: scan, scout, strike, defend.} (1)~\emph{Scan}: sweep the streets through the 4$\times$ scope and shoot anyone in the open. (2)~\emph{Scout}: press Y to switch to the drone, fly into town, and find enemies through walls. (3)~\emph{Strike}: return to the rifle. Tagged enemies stay outlined, and rifle rounds pass through thin wood. (4)~\emph{Defend}: when footsteps climb the stairs behind you, let go of the rifle, draw the sidearm from the hip, and shoot down the stairwell.
+
+\textbf{Drone time.} Enemies in town keep walking while the player flies, and a hidden \emph{danger meter} adds a second source of pressure. The meter fills 1\,s per second in the drone and drains 2\,s per second at the tower. From 0 to 10\,s the player is safe. Past 10\,s, a \emph{flanker} spawns in the blind spot behind the tower and walks in, and past 20\,s it climbs the stairs. The meter never appears on screen. The heartbeat, faster breathing, footsteps, and controller pulses signal it instead.
+
+\textbf{Waves and difficulty.} Wave~1 sends 5 enemies, and each later wave adds 2, spawned every 2--4\,s. Enemies walk at 1.0\,m/s on the street and 0.7\,m/s on the stairs, and both speeds rise 8\% per wave. Wave~1 uses only the three \emph{open} routes, which run down the main streets inside the rifle's arc. From wave~2, the two \emph{covered} routes through building interiors and the two \emph{back} routes into the blind spot open as well. Clearing a wave gives a 10\,s break and a `WAVE N' cue.
+
+\textbf{Level design.} The nest sits 15\,m above the town. The rifle turns $\pm$60$^\circ$ left and right and from $-30^\circ$ to $+10^\circ$ up and down over the main approach, and it can never point behind the player. The only stairwell door is in the solid back wall: the \emph{blind spot}. All seven routes end at that door (Fig.~\ref{fig:town}). Stone buildings stop bullets and wooden ones let them through, and the mix gives the player choices about when to shoot through a wall.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/town_schematic.jpg}
+\caption{Top-down view of the shipped town, with routes taken from the scene. Amber: the rifle arc and the 3 open routes. Blue dashed: the 2 covered routes through buildings. Red dotted: the 2 back routes into the red blind spot. Every route ends at the stair door behind the tower.}
+\label{fig:town}
+\end{figure}
+
+\section{Mechanics: Design and Implementation}
+\textbf{Architecture.} Systems communicate through a static event hub, \code{GameSignals} (run state, waves, kills, mode, and danger), and a few small shared interfaces (\code{IEnemyInfo}, \code{ITaggable}, \code{IDamageable}, and \code{HitZone}) in \code{Assets/Shared}. Weapons, the drone, enemies, audio, and UI never reference each other directly. An Editor builder script generates each prefab, which lets any prefab be rebuilt from scratch.
+
+\textbf{Rifle and ballistics.} \code{MountedRifle} pivots on its bipod, follows the positions of both grip hands, and stays clamped to its arc. Bullets are hitscan: each shot is a 300\,m ray from \code{GetAimRay} that deals 100 damage, doubled for headshots. \code{RiflePenetration.Trace} lets a round pass through up to two \code{PenetrableSurface} boards and leaves entry and exit marks. Stone stops it. \code{RifleScope} renders a 1024$^2$ RenderTexture from a camera aligned to the barrel. Its field of view comes from the eye-to-lens geometry and the 4$\times$ magnification, which puts the crosshair exactly where the round lands, with no parallax. \code{RifleAction} enforces a 5-round magazine and a hand-worked bolt. \code{RifleMagazineReload} adds a physical magazine insert, with a 2\,s A/X button reload as a fallback. The red (rifle) and green (sidearm) \code{WeaponLaserSight}s cast the same ray as the shot: the bullet hits where the laser sight points.
+
+\textbf{Sidearm.} \code{SidearmController} is drawn from a hip holster. It holds 8 rounds, reloads in 1.5\,s, and deals 50 damage out to 30\,m, which takes two body hits or one headshot. It snaps back to the holster when released.
+
+\textbf{Drone.} \code{DroneModeController} fades between the tower and the drone. On entry it turns off the rig's audio listener and spawns a \code{NestAudioListener} that stays in the nest. \code{DroneFlightController} flies the drone relative to where the player looks. Speed tops out at 8\,m/s horizontally and 4\,m/s vertically, with 0.3\,s acceleration, collision sliding, and map bounds. \code{DroneScanner} shows enemies within 15\,m as heat silhouettes through walls and tags them inside a 5$^\circ$ aim cone. \code{TaggedEnemyOutliner} keeps tagged enemies outlined from the tower and in the scope. \code{DroneFeedEffects} adds grain, scanlines, and bursts of static with one shader overlay instead of URP post-processing.
+
+\textbf{Enemy AI and pacing.} Enemies follow hand-placed waypoint routes on a baked NavMesh (\code{NavMeshAgent}), climb a switchback stairwell, and trigger the caught sequence at the top. Playtests showed that fast walkers were hard to read and hit. \code{EnemyNavigator} now pauses each enemy for 1.4--2.6\,s every 4--7.5\,s of street walking and slows it to 70\% within 10\,m of the tower. \code{FlankerSpawner} spawns the drone-time flanker and times its walk to reach the bottom of the stairs in about 10\,s.
+
+\textbf{Scoring.} \code{ScoreKeeper} reads point values from a \code{ScoreTable} asset (Table~\ref{tab:score}). Bonuses stack: a headshot through a wall is worth 300. The best score is saved on the headset.
+
+\begin{table}[t]
+\centering\small
+\caption{Scoring rules (\code{ScoreTable.asset}).}
+\label{tab:score}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Event & Points\\
+\midrule
+Rifle kill & +100\\
+Headshot bonus (rifle) & +50\\
+Wall-bang bonus (rifle, $\geq$1 thin surface) & +150\\
+Sidearm kill (`sidearm save') & +75\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Quest performance.} Rendering uses Vulkan with single-pass instanced stereo and baked dusk lightmaps, and dynamic polish props cast no realtime shadows. Shell casings (20 on the floor), impact markers (24), and spatial enemy voices (8) come from pools. Physics queries use strict layer masks, and helper colliders sit on \code{Ignore Raycast} to keep them from blocking shots. Each feature ships with automated EditMode and PlayMode tests and is checked on a real headset.
+
+\section{User Interface and Controls}
+\textbf{Locomotion.} The game has two modes of play. In the tower, the player never walks, teleports, or turns with the stick. It is stationary 6DoF room-scale play, and looking behind means physically turning around in the room. This keeps the tower comfortable, and feeling trapped is part of the design. All movement happens in the drone, which uses thumbstick free flight with a speed cap, 30$^\circ$ snap turns, and \code{DroneComfortVignette}, a tunnel vignette that narrows as speed and turning increase, following work on dynamic FOV restriction~\cite{fernandes}.
+
+\textbf{Manipulation.} The player holds the rifle with both hands on its bipod, works the bolt by hand, and pulls magazines from a pouch. The sidearm is drawn from the hip. The town map on the table (\code{TownMapProp}, which snaps back 1\,s after release) and the clutter in the nest can be picked up. Menu buttons accept a poke or a ray (Table~\ref{tab:controls}).
+
+\textbf{What the player sees.} Menus are few and sit in world space: a Start panel and a Game Over panel showing score, wave, and best score. In tower mode, a small score and wave HUD sits next to the rifle. Everything else is part of the world: a chalk \code{KillTallyBoard} marks kills in groups of five, practice targets with short hint signs teach the rifle and drone before a run, laser sights show where shots will land, and the drone has a reticle at the centre of its view. The danger meter is never shown.
+
+\begin{table}[t]
+\centering\small
+\caption{Control mapping (Meta Quest Touch controllers).}
+\label{tab:controls}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Input & Action\\
+\midrule
+Grip (both hands) & Grab rifle grip and fore-end; grab props\\
+Grip at hip & Draw sidearm (release to holster)\\
+Index trigger & Fire (hand on rifle grip, or sidearm hand)\\
+Hand on bolt & Pull back, push forward to chamber\\
+A / X & Reload the weapon in that hand\\
+Y & Switch tower $\leftrightarrow$ drone (fade)\\
+Left stick & Drone: fly relative to gaze\\
+Right stick & Drone: up/down; 30$^\circ$ snap turn\\
+Right trigger & Drone: tag scanned enemy\\
+Poke / ray + trigger & Press Start and Restart\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Music and Audio}
+The game has no music. The sound design exists to warn the player about threats. Enemy footsteps (with separate sets for the street and the stairs), stair creaks, and voices are 3D sources spatialized with Meta XR Audio's HRTF~\cite{metaaudio}. \code{EnemyAudioManager} caps them at 8 voices, chosen by nearest threat. The audio listener stays in the tower during drone flight through \code{NestAudioListener}, and a flanker on the stairs still sounds as if it is behind the player's real head while they watch the drone feed. \code{TownAmbience} layers dusk wind, distant crows, and shutters. \code{BlindSpotMixer} has six groups (Ambience, Enemies, Weapons, Drone, UI, and Heartbeat) for balancing each category. \code{DroneHeartbeat} is a 2D double beat that becomes audible after 5\,s of drone time and rises from 70 to 140\,bpm. \code{PlayerBreathing} speeds up with drone time and enemy proximity, and the player's breath fogs in tower view. Weapon sounds are CC0 recordings. Our Editor scripts generate the heartbeat, breathing, and fog texture. The controllers pulse for recoil, the bolt, and reloads. \code{ThreatHaptics} starts pulsing both controllers when an enemy comes within 40\,m, speeding up from every 1.5\,s to every 0.42\,s, and to every 0.25\,s once an enemy is on the stairs. \code{CaughtSequenceController} plays two footsteps behind the player, a grab, a rumble, and a cut to black. \code{QuestAudioOutput} restarts the audio output after the headset regains VR focus.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\linewidth]{figures/drone_feed.jpg}\hfill
+\includegraphics[width=0.49\linewidth]{figures/scope_view.jpg}
+\caption{Left: the drone feed, with an enemy behind a building wall shown as a heat silhouette. Right: the barrel-aligned 4$\times$ scope. The red laser dot sits at the centre of the reticle, on the target.}
+\label{fig:drone}
+\end{figure}
+
+
+
+\section{Asset Breakdown and Attribution}
+\textbf{Made by the team.} All gameplay code and Editor tooling (C\#); the procedural town dressing, including chamfered masonry, boarded facades, clock dials, and rubble (\code{AbandonedTownAuthoring}); the rigged, procedurally modeled humanoid enemy with Idle, Walk, and Death clips (\code{EnemyArtAuthoring}); shaders for the scope lens, drone feed, comfort vignette, through-wall silhouettes, dusk skybox, and enemy vertex colour; the town map texture, generated from the town layout; the greybox town and clock tower; the generated heartbeat and breathing clips; and every prefab and scene. All third-party assets are CC0 or SIL OFL (Table~\ref{tab:assets}), and \code{CREDITS.md} lists the exact files.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Third-party assets (from \code{CREDITS.md}).}
+\label{tab:assets}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X l l@{}}
+\toprule
+Asset & Author & Licence\\
+\midrule
+Ultimate Gun Pack (rifle, bipod) & Quaternius & CC0\\
+Free Firearm Sound Library (shot) & B.~Jaszczak et al. & CC0\\
+Equipment Clicks III (bolt, dry fire) & LFA & CC0\\
+Gun Reload Sounds & SpringySpringo & CC0\\
+Fantasy Town Kit; Interface Sounds; 50 RPG SFX & Kenney & CC0\\
+Bricks 097, Wood Floor 040, Paving Stones 141 & ambientCG & CC0\\
+Chakra Petch font & Cadson Demak & OFL 1.1\\
+Wind Whoosh Loop & SketchMan3 & CC0\\
+Crow Caw & zeroisnotnull & CC0\\
+Different steps (wood, stone, gravel) & TinyWorlds & CC0\\
+Male grunt/yelling sounds & HaelDB & CC0\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Media and Video Walkthrough}
+Figures~\ref{fig:views}--\ref{fig:drone} were captured from the shipped scene in the Unity Editor. The narrated walkthrough covers a full run: the practice targets, scope kills, a drone scout and tag, a wall bang, the drone-time flanker, a sidearm save, and the caught sequence.\\
+\colorbox{callout}{\textbf{Video:} [INSERT VIDEO URL]}
+
+\section{Development Process and Team}
+\textbf{Timeline (from git).} \emph{Nov 24:} repository and Unity 6 URP project created. \emph{Nov 29--30:} design doc, systems doc, and a 43-ticket board split into priority tiers with a dependency graph, followed by 24 pull requests that landed every P0 ticket and gave us the first playable build. \emph{Dec 1--2:} core feel (flanker, spatial audio, haptics, sidearm, and drone comfort), dusk lighting, wall bangs, town art, and the enemy model. \emph{Dec 4--5:} a lighting rebake, the heartbeat, drone feed effects, the physical reload, and nine polish features. \emph{Dec 6:} playtest tuning (pacing and laser sights) and the Quest audio fix. In total: 58 merged pull requests, one branch per ticket, with a teammate reviewing changes to shared files.
+
+\textbf{Contributions.} \emph{Amit Khanal}: design and systems docs, the ticket board, most gameplay systems (rifle, scope, reloads, sidearm, drone, scanner, enemies and waves, game flow and UI, audio and haptics, and polish features), integration into \code{Main.unity}, and playtest tuning. \emph{Jay Bhatta}: dusk lighting, thin-surface markers and wall-bang penetration, procedural abandoned-town art and set dressing, the animated humanoid enemy, and the Quest audio-focus fix. \emph{Robert Battle}: repository and Unity project management, the team's version-control and agentic workflows, and gameplay specs for the drone, enemies, and waves.
+
+\section{Reflection and Post-Mortem}
+\textbf{Did we achieve our minimum for success?} Yes. Everything on the pitch's `Bare Minimum = Success' list was completed: (1) the town and tower nest; (2) a mounted rifle with a working scope; (3) enemies that walk in, where one touch ends the run; (4) a drone that spots and tags enemies; and (5) a score and game-over screen. Every planned stretch feature shipped too, including the danger meter and flanker, the sidearm, comfort options, spatial audio, haptics, ambience, dusk lighting, a performance pass, wall bangs, and the heartbeat. The pitch named wall bangs and the heartbeat as the first cuts. The finished game also has drone feed effects, a hand-worked bolt and magazine reload, and laser sights. We never needed the pitch's fallbacks of a cheaper zoom or fixed drone cameras, and enemy routes used hand-placed waypoints on the NavMesh from the start.
+
+\textbf{What unexpected challenges arose?} (1)~\emph{Scope parallax and cost.} A simple scope camera did not line up with the barrel when viewed in stereo. We moved the camera onto the barrel axis, computed its FOV from eye relief, and kept the RenderTexture at 1024$^2$ to stay within the Quest's frame budget. (2)~\emph{Silent audio on Quest.} After the headset lost and regained focus, audio could stay silent while haptics kept working. \code{QuestAudioOutput} now rebuilds the audio configuration when focus returns. (3)~\emph{Drone feed readability.} The grain and static on the drone feed washed out against the dark dusk colours, and we retuned the overlay's opacity and the static bursts. (4)~\emph{Pacing and aim readability.} Early enemies moved too fast to track through a 4$\times$ scope. Street pauses, the slowdown near the tower, slower stair climbs, and laser sights fixed this. (5)~\emph{One shared scene.} Three people editing one \code{Main.unity} risked merge conflicts. Scene changes went through `scene-lock' tickets, one at a time.
+
+\textbf{Are we happy with the project?} Yes. The finished game is close to what we pitched, and the systems are tested and modular enough to build on.
+
+\textbf{What would we add with more time?} Enemy archetypes (sprinters, shielded walkers, and climbers that skip the stairs), boss and elite waves every fifth round, a second map with the option to swap between towers, acoustic occlusion that muffles footsteps through walls, and a diegetic leaderboard with run history and stats inside the nest.
+
+\textbf{Is the game fun?} We think it is, for the reason we pitched. The best moment comes deep into a drone flight, when a footstep sounds behind your real head. Every few seconds the player has to decide whether to watch the streets or their back. A single run is short, and the controls take a minute to learn; the practice range now helps with that.
+
+\textbf{Other thoughts.} Working from a written design doc, a ticket board ordered by dependencies, and a test for every feature let three people work in parallel without breaking each other's work. Testing on a real headset early caught problems the simulator never showed, such as the audio-focus bug.
+
+\small
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{salen} K.~Salen and E.~Zimmerman. \emph{Rules of Play: Game Design Fundamentals}. MIT Press, 2003.
+\bibitem{juul} J.~Juul. The game, the player, the world: Looking for a heart of gameness. In \emph{Level Up: Digital Games Research Conference Proceedings}, Utrecht, 2003. Reprinted in \emph{Plurais}, 1(2):248--270, 2010.
+\bibitem{fernandes} A.~S.~Fernandes and S.~K.~Feiner. Combating VR sickness through subtle dynamic field-of-view modification. In \emph{IEEE 3DUI}, 2016.
+\bibitem{laviola} J.~J.~LaViola~Jr. A discussion of cybersickness in virtual environments. \emph{ACM SIGCHI Bulletin}, 32(1), 2000.
+\bibitem{slater} M.~Slater. Place illusion and plausibility can lead to realistic behaviour in immersive virtual environments. \emph{Phil.\ Trans.\ R.\ Soc.\ B}, 364(1535), 2009.
+\bibitem{metaaudio} Meta. Meta XR Audio SDK for Unity (HRTF spatialization), developers.meta.com, 2024.
+\end{thebibliography}
+
+\end{document}
