@@ -11,6 +11,7 @@ The player defends a clock tower with a mounted sniper rifle while enemies walk 
 - Platform: Meta Quest (Android), standalone
 - Presentation: `docs/BlindSpot_FinalPresentation.pptx`
 - Final Report (GDD): `docs/report/BlindSpot_GDD.pdf`
+- Narrated Gameplay Video: https://youtu.be/l__vGan42SA
 
 ## Gameplay
 
