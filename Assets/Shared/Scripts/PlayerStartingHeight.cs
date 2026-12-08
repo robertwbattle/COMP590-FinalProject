@@ -13,7 +13,7 @@ namespace BlindSpot.Shared
     public class PlayerStartingHeight : MonoBehaviour
     {
         [Tooltip("Minimum starting eye height above the rig's authored root Y (meters).")]
-        [SerializeField] private float minEyeHeightAboveRoot = 1.45f;
+        [SerializeField] private float minEyeHeightAboveRoot = 1.25f;
 
         [Tooltip("Seconds of floor-level tracked head height before locking calibration.")]
         [SerializeField] private float settleSeconds = 0.5f;

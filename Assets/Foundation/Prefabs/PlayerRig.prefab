@@ -250,7 +250,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7c4e91f8b324d6ea2f5019c8e3b74d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BlindSpot.Shared::BlindSpot.Shared.PlayerStartingHeight
-  minEyeHeightAboveRoot: 1.45
+  minEyeHeightAboveRoot: 1.25
   settleSeconds: 0.5
   trackedFloorHeightThreshold: 0.25
   rigRefs: {fileID: 3917328764767559963}
