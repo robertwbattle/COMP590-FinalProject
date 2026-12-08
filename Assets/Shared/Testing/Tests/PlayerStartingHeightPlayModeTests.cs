@@ -34,7 +34,7 @@ namespace BlindSpot.Shared.Tests
             GameSignals.Reset();
         }
 
-        private void CreateRig(Vector3 startPos, float headLocalY, float minEyeHeight = 1.45f)
+        private void CreateRig(Vector3 startPos, float headLocalY, float minEyeHeight = 1.25f)
         {
             rootGo = new GameObject("TestPlayerRig");
             rootGo.transform.position = startPos;
@@ -55,11 +55,11 @@ namespace BlindSpot.Shared.Tests
         [UnityTest]
         public IEnumerator StandingPlayer_GetsNoExtraLift_AndDuckingAfterSettleIsNotFought()
         {
-            CreateRig(new Vector3(0f, 15.4f, 3.95f), headLocalY: 1.60f, minEyeHeight: 1.45f);
+            CreateRig(new Vector3(0f, 15.2f, 3.95f), headLocalY: 1.60f, minEyeHeight: 1.25f);
             yield return null;
 
-            Assert.AreEqual(15.4f, rootGo.transform.position.y, 0.001f);
-            Assert.AreEqual(17.0f, head.position.y, 0.001f);
+            Assert.AreEqual(15.2f, rootGo.transform.position.y, 0.001f);
+            Assert.AreEqual(16.8f, head.position.y, 0.001f);
             Assert.AreEqual(0f, heightHelper.CurrentLiftY, 0.001f);
 
             heightHelper.ApplyStartupLift(0.6f);
@@ -67,65 +67,65 @@ namespace BlindSpot.Shared.Tests
 
             head.localPosition = new Vector3(0f, 1.0f, 0f);
             heightHelper.ApplyStartupLift(0.1f);
-            Assert.AreEqual(15.4f, rootGo.transform.position.y, 0.001f, "Ducking after settle must not be lifted.");
-            Assert.AreEqual(16.4f, head.position.y, 0.001f);
+            Assert.AreEqual(15.2f, rootGo.transform.position.y, 0.001f, "Ducking after settle must not be lifted.");
+            Assert.AreEqual(16.2f, head.position.y, 0.001f);
         }
 
         [UnityTest]
         public IEnumerator SeatedPlayer_LiftsToMinimumEyeHeight_AndDuckingAfterSettleIsNotFought()
         {
-            CreateRig(new Vector3(0f, 15.4f, 3.95f), headLocalY: 1.10f, minEyeHeight: 1.45f);
+            CreateRig(new Vector3(0f, 15.2f, 3.95f), headLocalY: 1.10f, minEyeHeight: 1.25f);
             yield return null;
 
-            Assert.AreEqual(15.75f, rootGo.transform.position.y, 0.001f);
-            Assert.AreEqual(16.85f, head.position.y, 0.001f);
-            Assert.AreEqual(0.35f, heightHelper.CurrentLiftY, 0.001f);
+            Assert.AreEqual(15.35f, rootGo.transform.position.y, 0.001f);
+            Assert.AreEqual(16.45f, head.position.y, 0.001f);
+            Assert.AreEqual(0.15f, heightHelper.CurrentLiftY, 0.001f);
 
             heightHelper.ApplyStartupLift(0.6f);
             Assert.IsTrue(heightHelper.IsLocked);
 
             head.localPosition = new Vector3(0f, 0.70f, 0f);
             heightHelper.ApplyStartupLift(0.1f);
-            Assert.AreEqual(15.75f, rootGo.transform.position.y, 0.001f, "Ducking after settle must stay at calibrated root Y.");
+            Assert.AreEqual(15.35f, rootGo.transform.position.y, 0.001f, "Ducking after settle must stay at calibrated root Y.");
         }
 
         [UnityTest]
         public IEnumerator EyeLevelStart_LiftsImmediately_ThenDropsBackWhenLateFloorTrackingArrives()
         {
-            CreateRig(new Vector3(0f, 15.4f, 3.95f), headLocalY: 0.0f, minEyeHeight: 1.45f);
+            CreateRig(new Vector3(0f, 15.2f, 3.95f), headLocalY: 0.0f, minEyeHeight: 1.25f);
             yield return null;
 
-            Assert.AreEqual(16.85f, rootGo.transform.position.y, 0.001f);
-            Assert.AreEqual(16.85f, head.position.y, 0.001f);
+            Assert.AreEqual(16.45f, rootGo.transform.position.y, 0.001f);
+            Assert.AreEqual(16.45f, head.position.y, 0.001f);
             Assert.IsFalse(heightHelper.IsLocked, "Zero head Y must stay unlocked so late floor tracking cannot double-lift.");
 
             // Late XR floor tracking arrives for a standing player.
             head.localPosition = new Vector3(0f, 1.60f, 0f);
             heightHelper.ApplyStartupLift(0.1f);
-            Assert.AreEqual(15.4f, rootGo.transform.position.y, 0.001f, "Must remove eye-level lift once floor tracking arrives.");
-            Assert.AreEqual(17.0f, head.position.y, 0.001f);
+            Assert.AreEqual(15.2f, rootGo.transform.position.y, 0.001f, "Must remove eye-level lift once floor tracking arrives.");
+            Assert.AreEqual(16.8f, head.position.y, 0.001f);
         }
 
         [UnityTest]
         public IEnumerator EyeLevelStart_LocksUpwardLiftOnRunStarted_SoDuckingIsNotFought()
         {
-            CreateRig(new Vector3(0f, 15.4f, 3.95f), headLocalY: 0.0f, minEyeHeight: 1.45f);
+            CreateRig(new Vector3(0f, 15.2f, 3.95f), headLocalY: 0.0f, minEyeHeight: 1.25f);
             yield return null;
 
-            Assert.AreEqual(16.85f, rootGo.transform.position.y, 0.001f);
+            Assert.AreEqual(16.45f, rootGo.transform.position.y, 0.001f);
 
             GameSignals.RaiseRunStarted();
             head.localPosition = new Vector3(0f, -0.30f, 0f);
             heightHelper.ApplyStartupLift(0.1f);
 
-            Assert.AreEqual(16.85f, rootGo.transform.position.y, 0.001f, "Ducking after RunStarted must not push root higher.");
-            Assert.AreEqual(16.55f, head.position.y, 0.001f);
+            Assert.AreEqual(16.45f, rootGo.transform.position.y, 0.001f, "Ducking after RunStarted must not push root higher.");
+            Assert.AreEqual(16.15f, head.position.y, 0.001f);
         }
 
         [UnityTest]
         public IEnumerator DroneMode_DoesNotModifyRigHeight()
         {
-            CreateRig(new Vector3(0f, 15.4f, 3.95f), headLocalY: 1.10f, minEyeHeight: 1.45f);
+            CreateRig(new Vector3(0f, 15.2f, 3.95f), headLocalY: 1.10f, minEyeHeight: 1.25f);
             yield return null;
 
             GameSignals.CurrentMode = PlayerMode.Drone;
@@ -145,7 +145,7 @@ namespace BlindSpot.Shared.Tests
 
             PlayerStartingHeight component = prefab.GetComponent<PlayerStartingHeight>();
             Assert.IsNotNull(component, "PlayerRig.prefab must include PlayerStartingHeight.");
-            Assert.GreaterOrEqual(component.MinEyeHeightAboveRoot, 1.4f);
+            Assert.AreEqual(1.25f, component.MinEyeHeightAboveRoot, 0.01f);
             yield return null;
         }
 #endif
