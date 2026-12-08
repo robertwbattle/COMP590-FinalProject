@@ -10,6 +10,7 @@ The player defends a clock tower with a mounted sniper rifle while enemies walk 
 - Engine: Unity 6000.5.9f1 (URP)
 - Platform: Meta Quest (Android), standalone
 - Presentation: `docs/BlindSpot_FinalPresentation.pptx`
+- Final Report (GDD): `docs/report/BlindSpot_GDD.pdf`
 
 ## Gameplay
 
@@ -51,6 +52,7 @@ The game runs from `Assets/Scenes/Main.unity`. Running it in the Meta XR Simulat
 
 ## Documentation
 
+- [docs/report/BlindSpot_GDD.pdf](docs/report/BlindSpot_GDD.pdf): final Game Design Document report (LaTeX source in [docs/report/BlindSpot_GDD.tex](docs/report/BlindSpot_GDD.tex)).
 - [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md): rules, mechanics, controls, presence, and tuning.
 - [docs/SYSTEMS.md](docs/SYSTEMS.md): systems, shared contracts, and project layout.
 - [docs/XR_SETUP.md](docs/XR_SETUP.md): Meta XR Simulator, Build And Run, and Quest Link.
